@@ -11,6 +11,7 @@ type System struct {
 	// Height is for tides, depths and ropes; Shell for a shell's length.
 	Height, Shell string
 	Mass, Heavy   string // a bag or a sample, and a harvest
+	Animal        string // one shellfish: g or oz
 	Temperature   string
 	Volume        string // a tank, or a bushel of oysters
 	Flow, Speed   string
@@ -21,10 +22,10 @@ type System struct {
 
 var (
 	// Metric is the system results are written in unless asked otherwise.
-	Metric = System{Name: "metric", Height: "m", Shell: "mm", Mass: "kg", Heavy: "t", Temperature: "C",
+	Metric = System{Name: "metric", Height: "m", Shell: "mm", Mass: "kg", Heavy: "t", Animal: "g", Temperature: "C",
 		Volume: "l", Flow: "l/min", Speed: "m/s", Area: "m2", HeightDecimals: 2}
 	// US writes feet, inches, pounds, short tons, Fahrenheit, gallons and knots.
-	US = System{Name: "us", Height: "ft", Shell: "in", Mass: "lb", Heavy: "short tons", Temperature: "F",
+	US = System{Name: "us", Height: "ft", Shell: "in", Mass: "lb", Heavy: "short tons", Animal: "oz", Temperature: "F",
 		Volume: "gal", Flow: "gpm", Speed: "kn", Area: "ft2", HeightDecimals: 1}
 )
 
@@ -85,6 +86,15 @@ func (s System) ShellLength(v float64) string {
 		return Number(w, 0) + " mm"
 	}
 	return Number(w, 2) + " in"
+}
+
+// Each writes the weight of one animal, given in kg, as grams or ounces.
+func (s System) Each(kg float64) string {
+	w, _ := To(kg, Mass, s.Animal)
+	if s.Animal == "g" {
+		return Number(w, 0) + " g"
+	}
+	return Number(w, 1) + " oz"
 }
 
 // Tonnage writes a harvest in tonnes or short tons.

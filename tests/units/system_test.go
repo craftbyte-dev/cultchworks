@@ -61,3 +61,12 @@ func TestAKindWithNoUnitPanics(t *testing.T) {
 	}()
 	units.Metric.Write(1, units.Kind(42), 0)
 }
+
+func TestEachAnimal(t *testing.T) {
+	if got := units.Metric.Each(0.0712); got != "71 g" {
+		t.Errorf("%q", got)
+	}
+	if got := units.US.Each(0.0712); got != "2.5 oz" {
+		t.Errorf("%q", got)
+	}
+}
