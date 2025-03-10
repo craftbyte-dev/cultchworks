@@ -114,7 +114,7 @@ var sections = []struct {
 	title string
 	names []string
 }{
-	{"the stock", []string{"species"}},
+	{"the stock", []string{"species", "grow"}},
 	{"help", []string{"convert"}},
 }
 
@@ -228,4 +228,13 @@ func (c *call) parse(fs *flag.FlagSet) ([]string, error) {
 		words = append(words, args[0])
 		args = args[1:]
 	}
+}
+
+// parseNone reads the options of a command that takes no words.
+func (c *call) parseNone(fs *flag.FlagSet) error {
+	words, err := c.parse(fs)
+	if err == nil && len(words) > 0 {
+		return usagef("%s takes no file or word, but was given %s", c.name, strings.Join(words, " "))
+	}
+	return err
 }

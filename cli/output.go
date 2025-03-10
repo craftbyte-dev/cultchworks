@@ -63,6 +63,9 @@ func (t *table) add(cells ...string) { t.rows = append(t.rows, cells) }
 
 func (t *table) say(format string, a ...any) { t.lines = append(t.lines, fmt.Sprintf(format, a...)) }
 
+// check adds a finding: a note starting "Check:" that sets the exit code.
+func (t *table) check(format string, a ...any) { t.say("Check: "+format+".", a...) }
+
 // checks counts the findings.
 func (t *table) checks() int {
 	n := 0
@@ -158,3 +161,11 @@ func fixed(v float64, decimals int) float64 {
 func num(v float64, decimals int) string { return units.Number(v, decimals) }
 
 func pct(share float64, decimals int) string { return units.Number(share*100, decimals) + "%" }
+
+// count writes a whole number of things with its noun, adding an s past one.
+func count(n int, noun string) string {
+	if n == 1 {
+		return "1 " + noun
+	}
+	return fmt.Sprintf("%d %ss", n, noun)
+}
