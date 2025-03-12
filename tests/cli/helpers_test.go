@@ -2,6 +2,8 @@ package cli_test
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -46,4 +48,14 @@ func refused(t *testing.T, r result, why string) {
 	if !strings.Contains(r.err, why) {
 		t.Errorf("refusal lacks %q: %s", why, r.err)
 	}
+}
+
+// writeSheet writes a file into a fresh folder and gives its path.
+func writeSheet(t *testing.T, content string) string {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), "sheet.csv")
+	if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return p
 }
