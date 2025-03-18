@@ -75,7 +75,7 @@ func TestDayFollowsTheCurve(t *testing.T) {
 
 func TestGrow(t *testing.T) {
 	p, _ := species.Find("pacific")
-	points, err := growth.Grow(p, 12, day("2025-04-01"), uk, 730)
+	points, err := growth.Grow(p, 12, day("2025-04-01"), uk.On, 730)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,22 +98,25 @@ func TestGrow(t *testing.T) {
 
 func TestGrowRefusals(t *testing.T) {
 	p, _ := species.Find("pacific")
-	bad := uk
-	bad[0] = -5
 	for _, c := range []struct {
 		mm   float64
 		days int
-		y    growth.Year
 		want string
 	}{
-		{0, 10, uk, "starts above 0"},
-		{170, 10, uk, "under 160"},
-		{10, 0, uk, "1 to 3660 days"},
-		{10, 4000, uk, "1 to 3660 days"},
-		{10, 10, bad, "month 1"},
+		{0, 10, "starts above 0"},
+		{170, 10, "under 160"},
+		{10, 0, "1 to 3660 days"},
+		{10, 4000, "1 to 3660 days"},
 	} {
-		if _, err := growth.Grow(p, c.mm, day("2025-01-01"), c.y, c.days); err == nil || !strings.Contains(err.Error(), c.want) {
+		if _, err := growth.Grow(p, c.mm, day("2025-01-01"), uk.On, c.days); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%+v: %v", c, err)
 		}
+	}
+}
+
+func TestLoggedPrefersTheLog(t *testing.T) {
+	w := growth.Logged(map[time.Time]float64{day("2025-07-16"): 23}, uk)
+	if w(day("2025-07-16").Add(15*time.Hour)) != 23 || math.Abs(w(day("2025-07-17"))-uk.On(day("2025-07-17"))) > 1e-12 {
+		t.Error("logged water")
 	}
 }

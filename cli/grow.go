@@ -3,11 +3,13 @@ package cli
 import (
 	"errors"
 	"fmt"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/craftbyte-dev/cultchworks/growth"
+	"github.com/craftbyte-dev/cultchworks/sealog"
 	"github.com/craftbyte-dev/cultchworks/species"
 	"github.com/craftbyte-dev/cultchworks/units"
 )
@@ -15,8 +17,9 @@ import (
 func init() {
 	register("grow", command{
 		about: "grow a seed size month by month through a year of sea temperatures, and say when it reaches market",
-		usage: "cultchworks grow --species S --seed SIZE --start DATE --water T1,...,T12 [--months N] [--to SIZE]\n" +
-			"       [--format F] [--units U]",
+		usage: "cultchworks grow --species S --seed SIZE --start DATE (--water T1,...,T12 | --log LOG.csv) [--months N]\n" +
+			"       [--to SIZE]" +
+			" [--format F] [--units U]",
 		example: "cultchworks grow --species pacific --seed 12mm --start 2025-04-01 --water 8,8,9,11,14,17,19,19,17,14,11,9",
 		run:     grow,
 	})
@@ -78,6 +81,7 @@ func grow(c *call) error {
 	seedText := fs.String("seed", "", "the size it starts at, a shell length or a whole weight")
 	startText := fs.String("start", "", "the day it goes out")
 	waterText := fs.String("water", "", "the sea's mean temperature each month, January first")
+	logPath := fs.String("log", "", "a sea temperature log, for the days it holds")
 	months := fs.Int("months", 24, "the months to grow it for")
 	toText := fs.String("to", "", "the size to grow it to; the species' market size if not given")
 	f := formFlags(fs)
@@ -87,8 +91,8 @@ func grow(c *call) error {
 	if err := f.ready(); err != nil {
 		return err
 	}
-	if *name == "" || *seedText == "" || *startText == "" || *waterText == "" {
-		return usagef("give the --species, the --seed, the --start and the --water")
+	if *name == "" || *seedText == "" || *startText == "" || (*waterText == "" && *logPath == "") {
+		return usagef("give the --species, the --seed, the --start and the --water or a --log")
 	}
 	s, err := species.Find(*name)
 	if err != nil {
@@ -102,7 +106,7 @@ func grow(c *call) error {
 	if err != nil {
 		return err
 	}
-	y, err := waterYear(*waterText)
+	w, source, err := waterFor(*waterText, *logPath)
 	if err != nil {
 		return err
 	}
@@ -116,7 +120,7 @@ func grow(c *call) error {
 		}
 	}
 	end := start.AddDate(0, *months, 0)
-	points, err := growth.Grow(s, seed, start, y, int(end.Sub(start).Hours()/24))
+	points, err := growth.Grow(s, seed, start, w, int(end.Sub(start).Hours()/24))
 	if err != nil {
 		return usagef("%v", err)
 	}
@@ -148,7 +152,7 @@ func grow(c *call) error {
 		t.add(p.Day.Format("2006-01"), u.Write(p.Water, units.Temperature, 1), u.ShellLength(p.Length/1000),
 			u.Each(p.Weight/1000), grade)
 	}
-	t.say("%s from %s, put out on %s.", capital(s.Name), u.ShellLength(seed/1000), start.Format(dateLayout))
+	t.say("%s from %s, put out on %s, in %s.", capital(s.Name), u.ShellLength(seed/1000), start.Format(dateLayout), source)
 	if reachErr == nil {
 		t.say("It reaches %s on %s, after %s.", u.ShellLength(target/1000), at.Day.Format(dateLayout),
 			count(int(at.Day.Sub(start).Hours()/24), "day"))
@@ -156,6 +160,37 @@ func grow(c *call) error {
 		t.check("%s", finding)
 	}
 	return f.show(c.out, t)
+}
+
+// waterFor is the water to grow in: a log's days where it has them, and the months given
+// or the log's own months elsewhere. It names where the water came from.
+func waterFor(waterText, logPath string) (growth.Water, string, error) {
+	var y growth.Year
+	if waterText != "" {
+		var err error
+		if y, err = waterYear(waterText); err != nil {
+			return nil, "", err
+		}
+		if logPath == "" {
+			return y.On, "the monthly water given", nil
+		}
+	}
+	log, err := readSeaLog(logPath)
+	if err != nil {
+		return nil, "", err
+	}
+	if waterText == "" {
+		months := sealog.Months(log, 0, 12)
+		seen := map[time.Month]bool{}
+		for _, m := range months {
+			y[m.Start.Month()-1] = m.Mean
+			seen[m.Start.Month()] = true
+		}
+		if len(seen) < 12 {
+			return nil, "", usagef("--log covers %s of the year; give the --water for the rest", count(len(seen), "month"))
+		}
+	}
+	return growth.Logged(sealog.Daily(log), y), "the water logged in " + filepath.Base(logPath), nil
 }
 
 // monthly keeps the first point of each month and the last point grown.

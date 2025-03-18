@@ -95,3 +95,11 @@ func TestTheExampleLog(t *testing.T) {
 		t.Errorf("gaps %+v hours %v", gaps, hours)
 	}
 }
+
+func TestDaily(t *testing.T) {
+	log, _ := sealog.Read(strings.NewReader("time,temp_c\n2024-01-01 00:00,8\n2024-01-01 12:00,10\n2024-01-02 00:00,7\n"))
+	d := sealog.Daily(log)
+	if len(d) != 2 || d[log[0].At] != 9 || d[log[2].At] != 7 {
+		t.Errorf("%v", d)
+	}
+}

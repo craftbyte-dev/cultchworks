@@ -68,22 +68,34 @@ type Point struct {
 // MaxDays is the longest stretch grown.
 const MaxDays = 3660
 
+// Water gives the sea's temperature on a day, degrees C.
+type Water func(day time.Time) float64
+
+// Logged is water from the daily means of a log where it has the day, and from the
+// months of a year where it does not.
+func Logged(daily map[time.Time]float64, y Year) Water {
+	return func(day time.Time) float64 {
+		key := time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, time.UTC)
+		if c, ok := daily[key]; ok {
+			return c
+		}
+		return y.On(day)
+	}
+}
+
 // Grow grows a shell day by day from a length on a day, and gives its size at the start
 // of each day after it, the first day included.
-func Grow(s species.Species, mm float64, from time.Time, y Year, days int) ([]Point, error) {
+func Grow(s species.Species, mm float64, from time.Time, w Water, days int) ([]Point, error) {
 	if !(mm > 0 && mm < s.LInf) {
 		return nil, fmt.Errorf("a %s starts above 0 and under %v mm", s.Name, s.LInf)
 	}
 	if days < 1 || days > MaxDays {
 		return nil, fmt.Errorf("grow for 1 to %d days", MaxDays)
 	}
-	if err := y.Check(); err != nil {
-		return nil, err
-	}
 	out := make([]Point, 0, days+1)
 	t := from
 	for i := 0; i <= days; i++ {
-		c := y.On(t)
+		c := w(t)
 		out = append(out, Point{Day: t, Length: mm, Weight: s.Weight(mm), Water: c})
 		mm = Day(s, mm, c)
 		t = t.AddDate(0, 0, 1)

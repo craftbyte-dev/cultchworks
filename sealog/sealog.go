@@ -164,3 +164,17 @@ func Gaps(log []Reading, longer float64) []Gap {
 	}
 	return out
 }
+
+// Daily is the mean of each day's readings, keyed by the day at midnight.
+func Daily(log []Reading) map[time.Time]float64 {
+	sum, n := map[time.Time]float64{}, map[time.Time]int{}
+	for _, r := range log {
+		key := time.Date(r.At.Year(), r.At.Month(), r.At.Day(), 0, 0, 0, 0, time.UTC)
+		sum[key] += r.C
+		n[key]++
+	}
+	for k := range sum {
+		sum[k] /= float64(n[k])
+	}
+	return sum
+}
