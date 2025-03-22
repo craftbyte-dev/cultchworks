@@ -115,7 +115,7 @@ var sections = []struct {
 	names []string
 }{
 	{"the stock", []string{"species", "grow", "grade", "stock"}},
-	{"the water", []string{"water"}},
+	{"the water", []string{"water", "tide"}},
 	{"help", []string{"convert"}},
 }
 

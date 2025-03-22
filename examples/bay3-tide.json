@@ -1,0 +1,14 @@
+{
+  "site": "Bay 3 trestles",
+  "z0_m": 3.05,
+  "epoch": "2025-01-01 00:00",
+  "constituents": [
+    {"name": "M2", "amplitude_m": 1.62, "phase_deg": 118.0},
+    {"name": "S2", "amplitude_m": 0.58, "phase_deg": 161.0},
+    {"name": "N2", "amplitude_m": 0.31, "phase_deg": 97.0},
+    {"name": "K2", "amplitude_m": 0.16, "phase_deg": 158.0},
+    {"name": "K1", "amplitude_m": 0.08, "phase_deg": 204.0},
+    {"name": "O1", "amplitude_m": 0.07, "phase_deg": 53.0},
+    {"name": "M4", "amplitude_m": 0.05, "phase_deg": 231.0}
+  ]
+}
