@@ -99,3 +99,36 @@ func TestReadRefusals(t *testing.T) {
 		}
 	}
 }
+
+func TestBelowTheMeanIsHalfTheTime(t *testing.T) {
+	s := site(t, m2Only)
+	speed := 28.9841042
+	period := 360 / speed
+	// Four whole periods from a high water.
+	from := at("2025-01-01 02:00")
+	ws := s.Below(from, from.Add(time.Duration(4*period*float64(time.Hour))), 3)
+	total := 0.0
+	for i, w := range ws {
+		total += w.Hours()
+		if math.Abs(w.Lowest-1) > 1e-3 {
+			t.Errorf("window %d lowest %v", i, w.Lowest)
+		}
+		// The water falls through the mean a quarter period after high water.
+		{
+			sinceHigh := w.From.Sub(at("2025-01-01 02:00")).Hours()
+			k := math.Round((sinceHigh - period/4) / period)
+			if d := sinceHigh - period/4 - k*period; math.Abs(d) > 1.0/60 {
+				t.Errorf("window %d starts %v h off", i, d)
+			}
+		}
+	}
+	if len(ws) != 4 || math.Abs(total-2*period) > 2.0/60 {
+		t.Errorf("below the mean %v h of %v in %d windows", total, 4*period, len(ws))
+	}
+	if ws := s.Below(at("2025-01-01 00:00"), at("2025-01-02 00:00"), 0.5); len(ws) != 0 {
+		t.Errorf("below the lowest low %+v", ws)
+	}
+	if ws := s.Below(at("2025-01-01 00:00"), at("2025-01-02 00:00"), 6); len(ws) != 1 || ws[0].Hours() != 24 {
+		t.Errorf("below the highest high %+v", ws)
+	}
+}

@@ -146,3 +146,69 @@ func (s Site) refine(a, b time.Time, high bool) time.Time {
 	}
 	return a.Add(b.Sub(a) / 2).Round(time.Minute)
 }
+
+// Window is a stretch with the water below a level.
+type Window struct {
+	From, To time.Time
+	Lowest   float64
+}
+
+// Hours is the window's length.
+func (w Window) Hours() float64 { return w.To.Sub(w.From).Hours() }
+
+// Below lists the stretches from one time to another with the water below a level, each
+// end found to the minute. A stretch running past either end is cut at it.
+func (s Site) Below(from, to time.Time, level float64) []Window {
+	var out []Window
+	in := s.Height(from) < level
+	var cur Window
+	if in {
+		cur = Window{From: from, Lowest: s.Height(from)}
+	}
+	for t := from; t.Before(to); t = t.Add(step) {
+		next := t.Add(step)
+		if next.After(to) {
+			next = to
+		}
+		h := s.Height(next)
+		if in {
+			cur.Lowest = math.Min(cur.Lowest, h)
+		}
+		if (h < level) != in {
+			cross := s.crossing(t, next, level)
+			if in {
+				cur.To = cross
+				out = append(out, cur)
+			} else {
+				cur = Window{From: cross, Lowest: math.Min(level, h)}
+			}
+			in = !in
+		}
+	}
+	if in {
+		cur.To = to
+		out = append(out, cur)
+	}
+	for i := range out {
+		for _, x := range s.Turns(out[i].From, out[i].To) {
+			if !x.High {
+				out[i].Lowest = math.Min(out[i].Lowest, x.Height)
+			}
+		}
+	}
+	return out
+}
+
+// crossing finds by bisection the minute the water crosses a level between two times.
+func (s Site) crossing(a, b time.Time, level float64) time.Time {
+	below := s.Height(a) < level
+	for b.Sub(a) > 30*time.Second {
+		mid := a.Add(b.Sub(a) / 2)
+		if (s.Height(mid) < level) == below {
+			a = mid
+		} else {
+			b = mid
+		}
+	}
+	return a.Add(b.Sub(a) / 2).Round(time.Minute)
+}
