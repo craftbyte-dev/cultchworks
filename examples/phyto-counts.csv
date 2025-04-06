@@ -1,0 +1,457 @@
+date,area,genus,cells
+2024-03-04,Bay 3,Alexandrium,0
+2024-03-04,Bay 3,Pseudo-nitzschia,4000
+2024-03-04,Bay 3,Dinophysis,40
+2024-03-05,Creek,Alexandrium,0
+2024-03-05,Creek,Pseudo-nitzschia,5000
+2024-03-05,Creek,Dinophysis,40
+2024-03-06,Outfall,Alexandrium,20
+2024-03-06,Outfall,Pseudo-nitzschia,8000
+2024-03-06,Outfall,Dinophysis,0
+2024-03-11,Bay 3,Alexandrium,20
+2024-03-11,Bay 3,Pseudo-nitzschia,4000
+2024-03-11,Bay 3,Dinophysis,20
+2024-03-12,Creek,Alexandrium,0
+2024-03-12,Creek,Pseudo-nitzschia,8000
+2024-03-12,Creek,Dinophysis,20
+2024-03-13,Outfall,Alexandrium,0
+2024-03-13,Outfall,Pseudo-nitzschia,4000
+2024-03-13,Outfall,Dinophysis,40
+2024-03-18,Bay 3,Alexandrium,0
+2024-03-18,Bay 3,Pseudo-nitzschia,5000
+2024-03-18,Bay 3,Dinophysis,20
+2024-03-19,Creek,Alexandrium,0
+2024-03-19,Creek,Pseudo-nitzschia,5000
+2024-03-19,Creek,Dinophysis,0
+2024-03-20,Outfall,Alexandrium,0
+2024-03-20,Outfall,Pseudo-nitzschia,3000
+2024-03-20,Outfall,Dinophysis,0
+2024-03-25,Bay 3,Alexandrium,0
+2024-03-25,Bay 3,Pseudo-nitzschia,4000
+2024-03-25,Bay 3,Dinophysis,40
+2024-03-26,Creek,Alexandrium,0
+2024-03-26,Creek,Pseudo-nitzschia,8000
+2024-03-26,Creek,Dinophysis,20
+2024-03-27,Outfall,Alexandrium,0
+2024-03-27,Outfall,Pseudo-nitzschia,9000
+2024-03-27,Outfall,Dinophysis,0
+2024-04-01,Bay 3,Alexandrium,0
+2024-04-01,Bay 3,Pseudo-nitzschia,0
+2024-04-01,Bay 3,Dinophysis,40
+2024-04-02,Creek,Alexandrium,0
+2024-04-02,Creek,Pseudo-nitzschia,8000
+2024-04-02,Creek,Dinophysis,20
+2024-04-03,Outfall,Alexandrium,0
+2024-04-03,Outfall,Pseudo-nitzschia,0
+2024-04-03,Outfall,Dinophysis,0
+2024-04-08,Bay 3,Alexandrium,0
+2024-04-08,Bay 3,Pseudo-nitzschia,8000
+2024-04-08,Bay 3,Dinophysis,0
+2024-04-09,Creek,Alexandrium,0
+2024-04-09,Creek,Pseudo-nitzschia,6000
+2024-04-09,Creek,Dinophysis,0
+2024-04-10,Outfall,Alexandrium,20
+2024-04-10,Outfall,Pseudo-nitzschia,3000
+2024-04-10,Outfall,Dinophysis,0
+2024-04-15,Bay 3,Alexandrium,0
+2024-04-15,Bay 3,Pseudo-nitzschia,4000
+2024-04-15,Bay 3,Dinophysis,180
+2024-04-16,Creek,Alexandrium,0
+2024-04-16,Creek,Pseudo-nitzschia,6000
+2024-04-16,Creek,Dinophysis,0
+2024-04-17,Outfall,Alexandrium,0
+2024-04-17,Outfall,Pseudo-nitzschia,9000
+2024-04-17,Outfall,Dinophysis,40
+2024-04-22,Bay 3,Alexandrium,0
+2024-04-22,Bay 3,Pseudo-nitzschia,4000
+2024-04-22,Bay 3,Dinophysis,0
+2024-04-23,Creek,Alexandrium,1200
+2024-04-23,Creek,Pseudo-nitzschia,8000
+2024-04-23,Creek,Dinophysis,40
+2024-04-24,Outfall,Alexandrium,20
+2024-04-24,Outfall,Pseudo-nitzschia,9000
+2024-04-24,Outfall,Dinophysis,20
+2024-04-29,Bay 3,Alexandrium,0
+2024-04-29,Bay 3,Pseudo-nitzschia,8000
+2024-04-29,Bay 3,Dinophysis,0
+2024-04-30,Creek,Alexandrium,1680
+2024-04-30,Creek,Pseudo-nitzschia,9000
+2024-04-30,Creek,Dinophysis,0
+2024-05-01,Outfall,Alexandrium,0
+2024-05-01,Outfall,Pseudo-nitzschia,5000
+2024-05-01,Outfall,Dinophysis,0
+2024-05-06,Bay 3,Alexandrium,0
+2024-05-06,Bay 3,Pseudo-nitzschia,2000
+2024-05-06,Bay 3,Dinophysis,0
+2024-05-07,Creek,Alexandrium,1800
+2024-05-07,Creek,Pseudo-nitzschia,7000
+2024-05-07,Creek,Dinophysis,40
+2024-05-08,Outfall,Alexandrium,0
+2024-05-08,Outfall,Pseudo-nitzschia,4000
+2024-05-08,Outfall,Dinophysis,0
+2024-05-13,Bay 3,Alexandrium,20
+2024-05-13,Bay 3,Pseudo-nitzschia,3000
+2024-05-13,Bay 3,Dinophysis,0
+2024-05-14,Creek,Alexandrium,540
+2024-05-14,Creek,Pseudo-nitzschia,5000
+2024-05-14,Creek,Dinophysis,0
+2024-05-15,Outfall,Alexandrium,0
+2024-05-15,Outfall,Pseudo-nitzschia,9000
+2024-05-15,Outfall,Dinophysis,0
+2024-05-20,Bay 3,Alexandrium,0
+2024-05-20,Bay 3,Pseudo-nitzschia,4000
+2024-05-20,Bay 3,Dinophysis,20
+2024-05-21,Creek,Alexandrium,20
+2024-05-21,Creek,Pseudo-nitzschia,8000
+2024-05-21,Creek,Dinophysis,0
+2024-05-22,Outfall,Alexandrium,0
+2024-05-22,Outfall,Pseudo-nitzschia,9000
+2024-05-22,Outfall,Dinophysis,0
+2024-05-27,Bay 3,Alexandrium,0
+2024-05-27,Bay 3,Pseudo-nitzschia,2000
+2024-05-27,Bay 3,Dinophysis,40
+2024-05-28,Creek,Alexandrium,0
+2024-05-28,Creek,Pseudo-nitzschia,3000
+2024-05-28,Creek,Dinophysis,40
+2024-05-29,Outfall,Alexandrium,20
+2024-05-29,Outfall,Pseudo-nitzschia,3000
+2024-05-29,Outfall,Dinophysis,0
+2024-06-03,Bay 3,Alexandrium,0
+2024-06-03,Bay 3,Pseudo-nitzschia,3000
+2024-06-03,Bay 3,Dinophysis,40
+2024-06-04,Creek,Alexandrium,0
+2024-06-04,Creek,Pseudo-nitzschia,8000
+2024-06-04,Creek,Dinophysis,0
+2024-06-05,Outfall,Alexandrium,0
+2024-06-05,Outfall,Pseudo-nitzschia,3000
+2024-06-05,Outfall,Dinophysis,0
+2024-06-10,Bay 3,Alexandrium,0
+2024-06-10,Bay 3,Pseudo-nitzschia,9000
+2024-06-10,Bay 3,Dinophysis,0
+2024-06-11,Creek,Alexandrium,0
+2024-06-11,Creek,Pseudo-nitzschia,2000
+2024-06-11,Creek,Dinophysis,40
+2024-06-12,Outfall,Alexandrium,0
+2024-06-12,Outfall,Pseudo-nitzschia,9000
+2024-06-12,Outfall,Dinophysis,20
+2024-06-17,Bay 3,Alexandrium,0
+2024-06-17,Bay 3,Pseudo-nitzschia,5000
+2024-06-17,Bay 3,Dinophysis,20
+2024-06-18,Creek,Alexandrium,0
+2024-06-18,Creek,Pseudo-nitzschia,3000
+2024-06-18,Creek,Dinophysis,0
+2024-06-19,Outfall,Alexandrium,0
+2024-06-19,Outfall,Pseudo-nitzschia,0
+2024-06-19,Outfall,Dinophysis,20
+2024-06-24,Bay 3,Alexandrium,20
+2024-06-24,Bay 3,Pseudo-nitzschia,1000
+2024-06-24,Bay 3,Dinophysis,480
+2024-06-25,Creek,Alexandrium,0
+2024-06-25,Creek,Pseudo-nitzschia,2000
+2024-06-25,Creek,Dinophysis,20
+2024-06-26,Outfall,Alexandrium,20
+2024-06-26,Outfall,Pseudo-nitzschia,4000
+2024-06-26,Outfall,Dinophysis,0
+2024-07-01,Bay 3,Alexandrium,20
+2024-07-01,Bay 3,Pseudo-nitzschia,7000
+2024-07-01,Bay 3,Dinophysis,1680
+2024-07-02,Creek,Alexandrium,0
+2024-07-02,Creek,Pseudo-nitzschia,4000
+2024-07-02,Creek,Dinophysis,40
+2024-07-03,Outfall,Alexandrium,20
+2024-07-03,Outfall,Pseudo-nitzschia,5000
+2024-07-03,Outfall,Dinophysis,40
+2024-07-08,Bay 3,Alexandrium,0
+2024-07-08,Bay 3,Pseudo-nitzschia,4000
+2024-07-08,Bay 3,Dinophysis,2160
+2024-07-09,Creek,Alexandrium,0
+2024-07-09,Creek,Pseudo-nitzschia,6000
+2024-07-09,Creek,Dinophysis,40
+2024-07-10,Outfall,Alexandrium,20
+2024-07-10,Outfall,Pseudo-nitzschia,0
+2024-07-10,Outfall,Dinophysis,0
+2024-07-15,Bay 3,Alexandrium,0
+2024-07-15,Bay 3,Pseudo-nitzschia,2000
+2024-07-15,Bay 3,Dinophysis,2240
+2024-07-16,Creek,Alexandrium,0
+2024-07-16,Creek,Pseudo-nitzschia,8000
+2024-07-16,Creek,Dinophysis,20
+2024-07-17,Outfall,Alexandrium,20
+2024-07-17,Outfall,Pseudo-nitzschia,3000
+2024-07-17,Outfall,Dinophysis,20
+2024-07-22,Bay 3,Alexandrium,0
+2024-07-22,Bay 3,Pseudo-nitzschia,2000
+2024-07-22,Bay 3,Dinophysis,1500
+2024-07-23,Creek,Alexandrium,20
+2024-07-23,Creek,Pseudo-nitzschia,7000
+2024-07-23,Creek,Dinophysis,40
+2024-07-24,Outfall,Alexandrium,0
+2024-07-24,Outfall,Pseudo-nitzschia,0
+2024-07-24,Outfall,Dinophysis,0
+2024-07-29,Bay 3,Alexandrium,20
+2024-07-29,Bay 3,Pseudo-nitzschia,4000
+2024-07-29,Bay 3,Dinophysis,20
+2024-07-30,Creek,Alexandrium,0
+2024-07-30,Creek,Pseudo-nitzschia,4000
+2024-07-30,Creek,Dinophysis,0
+2024-07-31,Outfall,Alexandrium,0
+2024-07-31,Outfall,Pseudo-nitzschia,6000
+2024-07-31,Outfall,Dinophysis,0
+2024-08-05,Bay 3,Alexandrium,0
+2024-08-05,Bay 3,Pseudo-nitzschia,1000
+2024-08-05,Bay 3,Dinophysis,0
+2024-08-06,Creek,Alexandrium,0
+2024-08-06,Creek,Pseudo-nitzschia,8000
+2024-08-06,Creek,Dinophysis,40
+2024-08-07,Outfall,Alexandrium,0
+2024-08-07,Outfall,Pseudo-nitzschia,5000
+2024-08-07,Outfall,Dinophysis,20
+2024-08-12,Bay 3,Alexandrium,0
+2024-08-12,Bay 3,Pseudo-nitzschia,2000
+2024-08-12,Bay 3,Dinophysis,0
+2024-08-13,Creek,Alexandrium,0
+2024-08-13,Creek,Pseudo-nitzschia,8000
+2024-08-13,Creek,Dinophysis,0
+2024-08-14,Outfall,Alexandrium,0
+2024-08-14,Outfall,Pseudo-nitzschia,8000
+2024-08-14,Outfall,Dinophysis,0
+2024-08-19,Bay 3,Alexandrium,0
+2024-08-19,Bay 3,Pseudo-nitzschia,27000
+2024-08-19,Bay 3,Dinophysis,20
+2024-08-20,Creek,Alexandrium,0
+2024-08-20,Creek,Pseudo-nitzschia,2000
+2024-08-20,Creek,Dinophysis,0
+2024-08-21,Outfall,Alexandrium,0
+2024-08-21,Outfall,Pseudo-nitzschia,2000
+2024-08-21,Outfall,Dinophysis,0
+2024-08-26,Bay 3,Alexandrium,0
+2024-08-26,Bay 3,Pseudo-nitzschia,119000
+2024-08-26,Bay 3,Dinophysis,20
+2024-08-27,Creek,Alexandrium,0
+2024-08-27,Creek,Pseudo-nitzschia,2000
+2024-08-27,Creek,Dinophysis,0
+2024-08-28,Outfall,Alexandrium,0
+2024-08-28,Outfall,Pseudo-nitzschia,2000
+2024-08-28,Outfall,Dinophysis,40
+2024-09-02,Bay 3,Alexandrium,0
+2024-09-02,Bay 3,Pseudo-nitzschia,102000
+2024-09-02,Bay 3,Dinophysis,40
+2024-09-03,Creek,Alexandrium,20
+2024-09-03,Creek,Pseudo-nitzschia,8000
+2024-09-03,Creek,Dinophysis,20
+2024-09-04,Outfall,Alexandrium,0
+2024-09-04,Outfall,Pseudo-nitzschia,4000
+2024-09-04,Outfall,Dinophysis,40
+2024-09-09,Bay 3,Alexandrium,0
+2024-09-09,Bay 3,Pseudo-nitzschia,35000
+2024-09-09,Bay 3,Dinophysis,20
+2024-09-10,Creek,Alexandrium,0
+2024-09-10,Creek,Pseudo-nitzschia,3000
+2024-09-10,Creek,Dinophysis,20
+2024-09-11,Outfall,Alexandrium,0
+2024-09-11,Outfall,Pseudo-nitzschia,1000
+2024-09-11,Outfall,Dinophysis,40
+2024-09-16,Bay 3,Alexandrium,0
+2024-09-16,Bay 3,Pseudo-nitzschia,9000
+2024-09-16,Bay 3,Dinophysis,20
+2024-09-17,Creek,Alexandrium,0
+2024-09-17,Creek,Pseudo-nitzschia,4000
+2024-09-17,Creek,Dinophysis,0
+2024-09-18,Outfall,Alexandrium,20
+2024-09-18,Outfall,Pseudo-nitzschia,9000
+2024-09-18,Outfall,Dinophysis,0
+2024-09-23,Bay 3,Alexandrium,0
+2024-09-23,Bay 3,Pseudo-nitzschia,5000
+2024-09-23,Bay 3,Dinophysis,0
+2024-09-24,Creek,Alexandrium,0
+2024-09-24,Creek,Pseudo-nitzschia,9000
+2024-09-24,Creek,Dinophysis,0
+2024-09-25,Outfall,Alexandrium,0
+2024-09-25,Outfall,Pseudo-nitzschia,2000
+2024-09-25,Outfall,Dinophysis,0
+2024-09-30,Bay 3,Alexandrium,0
+2024-09-30,Bay 3,Pseudo-nitzschia,8000
+2024-09-30,Bay 3,Dinophysis,40
+2024-10-01,Creek,Alexandrium,20
+2024-10-01,Creek,Pseudo-nitzschia,1000
+2024-10-01,Creek,Dinophysis,40
+2024-10-02,Outfall,Alexandrium,0
+2024-10-02,Outfall,Pseudo-nitzschia,3000
+2024-10-02,Outfall,Dinophysis,0
+2024-10-07,Bay 3,Alexandrium,0
+2024-10-07,Bay 3,Pseudo-nitzschia,1000
+2024-10-07,Bay 3,Dinophysis,20
+2024-10-08,Creek,Alexandrium,0
+2024-10-08,Creek,Pseudo-nitzschia,0
+2024-10-08,Creek,Dinophysis,40
+2024-10-09,Outfall,Alexandrium,20
+2024-10-09,Outfall,Pseudo-nitzschia,8000
+2024-10-09,Outfall,Dinophysis,0
+2024-10-14,Bay 3,Alexandrium,0
+2024-10-14,Bay 3,Pseudo-nitzschia,6000
+2024-10-14,Bay 3,Dinophysis,0
+2024-10-15,Creek,Alexandrium,0
+2024-10-15,Creek,Pseudo-nitzschia,1000
+2024-10-15,Creek,Dinophysis,20
+2024-10-16,Outfall,Alexandrium,0
+2024-10-16,Outfall,Pseudo-nitzschia,8000
+2024-10-16,Outfall,Dinophysis,40
+2024-10-21,Bay 3,Alexandrium,20
+2024-10-21,Bay 3,Pseudo-nitzschia,3000
+2024-10-21,Bay 3,Dinophysis,0
+2024-10-22,Creek,Alexandrium,0
+2024-10-22,Creek,Pseudo-nitzschia,1000
+2024-10-22,Creek,Dinophysis,0
+2024-10-23,Outfall,Alexandrium,0
+2024-10-23,Outfall,Pseudo-nitzschia,8000
+2024-10-23,Outfall,Dinophysis,0
+2024-10-28,Bay 3,Alexandrium,0
+2024-10-28,Bay 3,Pseudo-nitzschia,7000
+2024-10-28,Bay 3,Dinophysis,0
+2024-10-29,Creek,Alexandrium,0
+2024-10-29,Creek,Pseudo-nitzschia,0
+2024-10-29,Creek,Dinophysis,0
+2024-10-30,Outfall,Alexandrium,0
+2024-10-30,Outfall,Pseudo-nitzschia,8000
+2024-10-30,Outfall,Dinophysis,0
+2024-11-04,Bay 3,Alexandrium,0
+2024-11-04,Bay 3,Pseudo-nitzschia,6000
+2024-11-04,Bay 3,Dinophysis,20
+2024-11-05,Creek,Alexandrium,0
+2024-11-05,Creek,Pseudo-nitzschia,6000
+2024-11-05,Creek,Dinophysis,0
+2024-11-06,Outfall,Alexandrium,20
+2024-11-06,Outfall,Pseudo-nitzschia,5000
+2024-11-06,Outfall,Dinophysis,0
+2024-11-11,Bay 3,Alexandrium,0
+2024-11-11,Bay 3,Pseudo-nitzschia,8000
+2024-11-11,Bay 3,Dinophysis,40
+2024-11-12,Creek,Alexandrium,0
+2024-11-12,Creek,Pseudo-nitzschia,7000
+2024-11-12,Creek,Dinophysis,0
+2024-11-13,Outfall,Alexandrium,0
+2024-11-13,Outfall,Pseudo-nitzschia,9000
+2024-11-13,Outfall,Dinophysis,0
+2024-11-18,Bay 3,Alexandrium,0
+2024-11-18,Bay 3,Pseudo-nitzschia,3000
+2024-11-18,Bay 3,Dinophysis,0
+2024-11-19,Creek,Alexandrium,0
+2024-11-19,Creek,Pseudo-nitzschia,6000
+2024-11-19,Creek,Dinophysis,0
+2024-11-20,Outfall,Alexandrium,0
+2024-11-20,Outfall,Pseudo-nitzschia,3000
+2024-11-20,Outfall,Dinophysis,40
+2024-11-25,Bay 3,Alexandrium,0
+2024-11-25,Bay 3,Pseudo-nitzschia,2000
+2024-11-25,Bay 3,Dinophysis,0
+2024-11-26,Creek,Alexandrium,0
+2024-11-26,Creek,Pseudo-nitzschia,1000
+2024-11-26,Creek,Dinophysis,0
+2024-11-27,Outfall,Alexandrium,0
+2024-11-27,Outfall,Pseudo-nitzschia,7000
+2024-11-27,Outfall,Dinophysis,20
+2024-12-02,Bay 3,Alexandrium,0
+2024-12-02,Bay 3,Pseudo-nitzschia,2000
+2024-12-02,Bay 3,Dinophysis,0
+2024-12-03,Creek,Alexandrium,0
+2024-12-03,Creek,Pseudo-nitzschia,5000
+2024-12-03,Creek,Dinophysis,0
+2024-12-04,Outfall,Alexandrium,0
+2024-12-04,Outfall,Pseudo-nitzschia,2000
+2024-12-04,Outfall,Dinophysis,0
+2024-12-09,Bay 3,Alexandrium,0
+2024-12-09,Bay 3,Pseudo-nitzschia,7000
+2024-12-09,Bay 3,Dinophysis,0
+2024-12-10,Creek,Alexandrium,20
+2024-12-10,Creek,Pseudo-nitzschia,4000
+2024-12-10,Creek,Dinophysis,0
+2024-12-11,Outfall,Alexandrium,0
+2024-12-11,Outfall,Pseudo-nitzschia,7000
+2024-12-11,Outfall,Dinophysis,20
+2024-12-16,Bay 3,Alexandrium,20
+2024-12-16,Bay 3,Pseudo-nitzschia,5000
+2024-12-16,Bay 3,Dinophysis,20
+2024-12-18,Outfall,Alexandrium,20
+2024-12-18,Outfall,Pseudo-nitzschia,9000
+2024-12-18,Outfall,Dinophysis,20
+2024-12-23,Bay 3,Alexandrium,0
+2024-12-23,Bay 3,Pseudo-nitzschia,3000
+2024-12-23,Bay 3,Dinophysis,20
+2024-12-25,Outfall,Alexandrium,0
+2024-12-25,Outfall,Pseudo-nitzschia,1000
+2024-12-25,Outfall,Dinophysis,0
+2024-12-30,Bay 3,Alexandrium,0
+2024-12-30,Bay 3,Pseudo-nitzschia,1000
+2024-12-30,Bay 3,Dinophysis,0
+2025-01-01,Outfall,Alexandrium,0
+2025-01-01,Outfall,Pseudo-nitzschia,9000
+2025-01-01,Outfall,Dinophysis,20
+2025-01-06,Bay 3,Alexandrium,0
+2025-01-06,Bay 3,Pseudo-nitzschia,8000
+2025-01-06,Bay 3,Dinophysis,0
+2025-01-08,Outfall,Alexandrium,0
+2025-01-08,Outfall,Pseudo-nitzschia,9000
+2025-01-08,Outfall,Dinophysis,0
+2025-01-13,Bay 3,Alexandrium,0
+2025-01-13,Bay 3,Pseudo-nitzschia,6000
+2025-01-13,Bay 3,Dinophysis,40
+2025-01-14,Creek,Alexandrium,0
+2025-01-14,Creek,Pseudo-nitzschia,9000
+2025-01-14,Creek,Dinophysis,0
+2025-01-15,Outfall,Alexandrium,20
+2025-01-15,Outfall,Pseudo-nitzschia,5000
+2025-01-15,Outfall,Dinophysis,0
+2025-01-20,Bay 3,Alexandrium,20
+2025-01-20,Bay 3,Pseudo-nitzschia,6000
+2025-01-20,Bay 3,Dinophysis,0
+2025-01-21,Creek,Alexandrium,0
+2025-01-21,Creek,Pseudo-nitzschia,1000
+2025-01-21,Creek,Dinophysis,20
+2025-01-22,Outfall,Alexandrium,0
+2025-01-22,Outfall,Pseudo-nitzschia,174000
+2025-01-22,Outfall,Dinophysis,0
+2025-01-27,Bay 3,Alexandrium,0
+2025-01-27,Bay 3,Pseudo-nitzschia,1000
+2025-01-27,Bay 3,Dinophysis,40
+2025-01-28,Creek,Alexandrium,0
+2025-01-28,Creek,Pseudo-nitzschia,4000
+2025-01-28,Creek,Dinophysis,40
+2025-01-29,Outfall,Alexandrium,0
+2025-01-29,Outfall,Pseudo-nitzschia,775000
+2025-01-29,Outfall,Dinophysis,0
+2025-02-03,Bay 3,Alexandrium,0
+2025-02-03,Bay 3,Pseudo-nitzschia,0
+2025-02-03,Bay 3,Dinophysis,0
+2025-02-04,Creek,Alexandrium,0
+2025-02-04,Creek,Pseudo-nitzschia,0
+2025-02-04,Creek,Dinophysis,20
+2025-02-05,Outfall,Alexandrium,0
+2025-02-05,Outfall,Pseudo-nitzschia,1044000
+2025-02-05,Outfall,Dinophysis,0
+2025-02-10,Bay 3,Alexandrium,0
+2025-02-10,Bay 3,Pseudo-nitzschia,6000
+2025-02-10,Bay 3,Dinophysis,0
+2025-02-11,Creek,Alexandrium,0
+2025-02-11,Creek,Pseudo-nitzschia,6000
+2025-02-11,Creek,Dinophysis,0
+2025-02-12,Outfall,Alexandrium,0
+2025-02-12,Outfall,Pseudo-nitzschia,783000
+2025-02-12,Outfall,Dinophysis,0
+2025-02-17,Bay 3,Alexandrium,0
+2025-02-17,Bay 3,Pseudo-nitzschia,1000
+2025-02-17,Bay 3,Dinophysis,0
+2025-02-18,Creek,Alexandrium,20
+2025-02-18,Creek,Pseudo-nitzschia,6000
+2025-02-18,Creek,Dinophysis,0
+2025-02-19,Outfall,Alexandrium,0
+2025-02-19,Outfall,Pseudo-nitzschia,193000
+2025-02-19,Outfall,Dinophysis,20
+2025-02-24,Bay 3,Alexandrium,0
+2025-02-24,Bay 3,Pseudo-nitzschia,9000
+2025-02-24,Bay 3,Dinophysis,0
+2025-02-25,Creek,Alexandrium,0
+2025-02-25,Creek,Pseudo-nitzschia,5000
+2025-02-25,Creek,Dinophysis,0
+2025-02-26,Outfall,Alexandrium,0
+2025-02-26,Outfall,Pseudo-nitzschia,0
+2025-02-26,Outfall,Dinophysis,20
