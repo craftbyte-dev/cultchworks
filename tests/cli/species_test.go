@@ -24,7 +24,7 @@ func TestSpeciesOne(t *testing.T) {
 	has(t, r, "grows          8 C to 30 C, best at 20 C", "sold from      75 mm, about 71 g", "grade 1        from 110 g",
 		"Pacific oyster, Magallana gigas: an oyster.")
 	r = run("species", "mussel", "--units", "us")
-	has(t, r, "sold from      1.97 in, about 0.4 oz", "blue mussel, Mytilus edulis: a mussel.")
+	has(t, r, "sold from      1.97 in, about 0.4 oz", "purify from    salinity 19.0", "blue mussel, Mytilus edulis: a mussel.")
 	lacks := strings.Contains(r.out, "grade ")
 	if lacks {
 		t.Error("a mussel has no grades")
