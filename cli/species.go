@@ -40,7 +40,7 @@ func speciesCommand(c *call) error {
 		}
 		t := table{columns: []string{"key", "name", "sold from", "grows", "salinity", "purify above"}}
 		for _, s := range all {
-			t.add(s.Key, s.Name, u.ShellLength(s.Market/1000), growBand(u, s), salinity(s),
+			t.add(s.Key, s.Name, u.ShellLength(s.Market/1000), growBand(u, s), salinityBand(s),
 				u.Write(s.Depurate, units.Temperature, 0))
 		}
 		return f.show(c.out, t)
@@ -56,7 +56,7 @@ func speciesCommand(c *call) error {
 	t.add("grows", growBand(u, s)+", best at "+u.Write(s.Best, units.Temperature, 0))
 	t.add("grows towards", fmt.Sprintf("%s, %s of the way a year at its best", u.ShellLength(s.LInf/1000), pct(1-math.Exp(-s.K), 0)))
 	t.add("sold from", fmt.Sprintf("%s, about %s", u.ShellLength(s.Market/1000), u.Each(s.Weight(s.Market)/1000)))
-	t.add("salinity", salinity(s))
+	t.add("salinity", salinityBand(s))
 	t.add("spawns from", u.Write(s.Spawns, units.Temperature, 0))
 	t.add("purify above", u.Write(s.Depurate, units.Temperature, 0))
 	t.add("purify from", "salinity "+num(s.DepurateSalinity, 1))
@@ -72,7 +72,7 @@ func growBand(u units.System, s species.Species) string {
 	return u.Write(s.Low, units.Temperature, 0) + " to " + u.Write(s.High, units.Temperature, 0)
 }
 
-func salinity(s species.Species) string {
+func salinityBand(s species.Species) string {
 	return num(s.SalinityLow, 0) + " to " + num(s.SalinityHigh, 0)
 }
 
