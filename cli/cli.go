@@ -116,7 +116,7 @@ var sections = []struct {
 }{
 	{"the stock", []string{"species", "grow", "grade", "stock"}},
 	{"hatchery", []string{"feed", "spat"}},
-	{"the gear", []string{"longline", "mooring"}},
+	{"the gear", []string{"longline", "mooring", "crew"}},
 	{"the water", []string{"water", "tide", "windows", "salinity", "oxygen"}},
 	{"food safety", []string{"classify", "closure", "toxins", "bloom"}},
 	{"after harvest", []string{"depurate", "cycle"}},
