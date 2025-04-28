@@ -1,0 +1,168 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: gofmt, vet and staticcheck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.5"
+          cache: false
+      - name: gofmt
+        run: |
+          out=$(gofmt -l .)
+          if [ -n "$out" ]; then echo "not formatted:"; echo "$out"; exit 1; fi
+      - name: vet
+        run: go vet ./...
+      - name: vet for windows and macos
+        run: |
+          GOOS=windows go vet ./...
+          GOOS=darwin go vet ./...
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@2024.1.1 ./...
+
+  test:
+    name: tests on ${{ matrix.os }} go ${{ matrix.go }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-latest]
+        go: ["1.23.5"]
+        include:
+          - os: ubuntu-24.04
+            go: "1.24.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - name: build
+        run: go build ./...
+      - name: test
+        run: go test -count=1 -shuffle=on ./...
+
+  coverage:
+    name: coverage
+    runs-on: ubuntu-24.04
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.5"
+          cache: false
+      - name: test with coverage across every package
+        run: go test -count=1 -race -timeout 30m -coverpkg=./... -coverprofile=coverage.out ./...
+      - name: at least 90 percent
+        run: |
+          total=$(go tool cover -func=coverage.out | awk '/^total:/ {sub("%", "", $3); print $3}')
+          echo "total coverage $total%"
+          awk -v t="$total" 'BEGIN { exit !(t >= 90) }'
+
+  examples:
+    name: examples through the command line
+    runs-on: ubuntu-24.04
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.5"
+          cache: false
+      - name: build
+        run: go build -o cultchworks ./cmd/cultchworks
+      - name: the stock
+        # 0 is in order, 3 a finding; anything else is a failure
+        run: |
+          expect() {
+            want=$1; shift
+            set +e; "$@"; got=$?; set -e
+            if [ "$got" -ne "$want" ]; then echo "exit $got from $*, wanted $want"; exit 1; fi
+          }
+          expect 0 ./cultchworks species
+          expect 0 ./cultchworks species pacific --units us
+          expect 0 ./cultchworks grow --species pacific --seed 12mm --start 2025-04-01 --water 8,8,9,11,14,17,19,19,17,14,11,9
+          expect 0 ./cultchworks grow --species pacific --seed 12mm --start 2024-04-01 --log examples/bay3-temps.csv
+          expect 0 ./cultchworks grade examples/b24-07-grading.csv --species pacific
+          expect 0 ./cultchworks stock --species pacific --count 120000 --size 22mm
+      - name: the hatchery and the gear
+        run: |
+          expect() {
+            want=$1; shift
+            set +e; "$@"; got=$?; set -e
+            if [ "$got" -ne "$want" ]; then echo "exit $got from $*, wanted $want"; exit 1; fi
+          }
+          expect 0 ./cultchworks feed --tank 2000L --day 10 --residual 15 --culture iso=8e6,chaet=12e6
+          expect 0 ./cultchworks feed --spat 5kg --culture tetra=1e6@0.6,muel=4e6 --units us
+          expect 0 ./cultchworks spat --eyed 2e6 --bags 240 --set 30 --loss 1 --days 56
+          expect 3 ./cultchworks spat --eyed 2e6 --bags 40 --set 30
+          expect 0 ./cultchworks spat --target 400000 --set 30 --loss 1 --days 56
+          expect 0 ./cultchworks longline --length 100m --spacing 0.5m --dropper 6m --crop 12kg/m --buoy 200L
+          expect 3 ./cultchworks longline --length 100m --spacing 0.5m --dropper 6m --crop 12kg/m --buoy 200L --buoys 22
+          expect 0 ./cultchworks mooring --droppers 201 --dropper 6m --diameter 0.2m --current 1kn
+          expect 3 ./cultchworks mooring --droppers 201 --dropper 6m --diameter 0.2m --current 1kn --along --have 1t
+          expect 0 ./cultchworks crew --people 4 --oysters 120000 --machine 15000 --rate 3000 --bags 600 --bag-rate 40 --site examples/bay3-tide.json --from 2025-03-01 --below 1.4m
+      - name: the water
+        run: |
+          expect() {
+            want=$1; shift
+            set +e; "$@"; got=$?; set -e
+            if [ "$got" -ne "$want" ]; then echo "exit $got from $*, wanted $want"; exit 1; fi
+          }
+          expect 3 ./cultchworks water examples/bay3-temps.csv --species pacific
+          expect 0 ./cultchworks tide examples/bay3-tide.json --from 2025-03-01 --days 2
+          expect 3 ./cultchworks windows examples/bay3-tide.json --from 2025-03-01 --days 7 --below 1.4m --least 2h
+          expect 0 ./cultchworks salinity --conductivity 34.02mS/cm --temp 10.2C --depth 0.5m
+          expect 0 ./cultchworks salinity --salinity 31 --temp 52F --units us
+          expect 0 ./cultchworks oxygen --temp 11C --salinity 31 --species pacific --stock 600kg --flow 45l/min
+          expect 3 ./cultchworks oxygen --temp 18C --salinity 31 --species mussel --stock 2000kg --flow 45l/min
+      - name: food safety
+        run: |
+          expect() {
+            want=$1; shift
+            set +e; "$@"; got=$?; set -e
+            if [ "$got" -ne "$want" ]; then echo "exit $got from $*, wanted $want"; exit 1; fi
+          }
+          expect 3 ./cultchworks classify examples/ecoli-results.csv --on 2025-02-28
+          expect 3 ./cultchworks closure examples/creek-rain.csv --trigger 20 --within 24h --close 48h --harvest 2025-01-27,2025-02-03
+          expect 0 ./cultchworks closure examples/creek-rain.csv --trigger 30 --close 3d
+          expect 3 ./cultchworks toxins examples/toxin-results.csv --history
+          expect 0 ./cultchworks toxins examples/toxin-results.csv --on 2024-06-30
+          expect 0 ./cultchworks bloom examples/phyto-counts.csv --toxins examples/toxin-results.csv
+          expect 3 ./cultchworks bloom examples/phyto-counts.csv --on 2025-02-12 --format json
+      - name: after harvest
+        # the probe log, worked into salinity, is a tank log the cycle reads
+        run: |
+          expect() {
+            want=$1; shift
+            set +e; "$@"; got=$?; set -e
+            if [ "$got" -ne "$want" ]; then echo "exit $got from $*, wanted $want"; exit 1; fi
+          }
+          expect 0 ./cultchworks depurate --species pacific --load 600kg --tank 2400L --trays 12m2 --flow 45l/min --temp 11C --salinity 31 --start "2025-04-07 08:00"
+          expect 3 ./cultchworks depurate --species manila --load 900kg --tank 2400L --trays 12m2 --flow 30l/min --temp 10C --salinity 19
+          expect 0 ./cultchworks cycle examples/tank-log.csv --species pacific
+          expect 3 ./cultchworks cycle examples/tank-log.csv --species pacific --hours 60
+          ./cultchworks salinity examples/tank-probe.csv --depth 0.5m --format csv > probe-tank.csv
+          head -97 examples/tank-log.csv | cmp - probe-tank.csv
+          expect 3 ./cultchworks cycle probe-tank.csv --species pacific
+      - name: help for every command
+        run: |
+          ./cultchworks help
+          ./cultchworks convert 3 fathoms --to m --kind length
+          for c in $(./cultchworks help | awk '/^  [a-z]/ {print $1}'); do ./cultchworks help "$c" > /dev/null; done
