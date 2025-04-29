@@ -1,0 +1,281 @@
+{
+  "farm": "Saltings Oysters",
+  "areas": [
+    {
+      "name": "Bay 3",
+      "class": "A",
+      "trestles": 210,
+      "bags_per_trestle": 6
+    },
+    {
+      "name": "Creek",
+      "class": "B",
+      "trestles": 80,
+      "bags_per_trestle": 6
+    },
+    {
+      "name": "Outfall",
+      "class": "C",
+      "trestles": 40,
+      "bags_per_trestle": 5
+    },
+    {
+      "name": "Longline 1",
+      "class": "A",
+      "trestles": 0,
+      "bags_per_trestle": 0
+    }
+  ],
+  "lots": [
+    {
+      "id": "B23-05",
+      "species": "pacific",
+      "area": "Bay 3",
+      "placed": "2023-05-02",
+      "count": 90000,
+      "size_mm": 10,
+      "events": [
+        {
+          "on": "2023-08-14",
+          "kind": "grade",
+          "count": 79200,
+          "size_mm": 34
+        },
+        {
+          "on": "2024-03-20",
+          "kind": "grade",
+          "count": 73600,
+          "size_mm": 62
+        },
+        {
+          "on": "2024-06-11",
+          "kind": "loss",
+          "count": 2100
+        },
+        {
+          "on": "2024-09-02",
+          "kind": "grade",
+          "count": 69300,
+          "size_mm": 78
+        },
+        {
+          "on": "2024-10-15",
+          "kind": "harvest",
+          "count": 24000,
+          "kg": 1937.0
+        },
+        {
+          "on": "2024-11-19",
+          "kind": "harvest",
+          "count": 26000,
+          "kg": 2035.0
+        },
+        {
+          "on": "2024-12-10",
+          "kind": "harvest",
+          "count": 18000,
+          "kg": 1408.0
+        }
+      ]
+    },
+    {
+      "id": "C23-06",
+      "species": "pacific",
+      "area": "Creek",
+      "placed": "2023-06-08",
+      "count": 60000,
+      "size_mm": 12,
+      "events": [
+        {
+          "on": "2023-09-01",
+          "kind": "grade",
+          "count": 51000,
+          "size_mm": 30
+        },
+        {
+          "on": "2024-04-02",
+          "kind": "grade",
+          "count": 45900,
+          "size_mm": 58
+        },
+        {
+          "on": "2024-08-20",
+          "kind": "grade",
+          "count": 44000,
+          "size_mm": 76
+        },
+        {
+          "on": "2024-11-05",
+          "kind": "harvest",
+          "count": 20000,
+          "kg": 1434.0
+        },
+        {
+          "on": "2025-01-21",
+          "kind": "harvest",
+          "count": 14000,
+          "kg": 1049.0
+        }
+      ]
+    },
+    {
+      "id": "B24-04",
+      "species": "pacific",
+      "area": "Bay 3",
+      "placed": "2024-04-10",
+      "count": 120000,
+      "size_mm": 12,
+      "events": [
+        {
+          "on": "2024-07-02",
+          "kind": "grade",
+          "count": 104400,
+          "size_mm": 36
+        },
+        {
+          "on": "2024-10-08",
+          "kind": "grade",
+          "count": 98100,
+          "size_mm": 55
+        },
+        {
+          "on": "2025-01-14",
+          "kind": "loss",
+          "count": 1800
+        }
+      ]
+    },
+    {
+      "id": "B24-07",
+      "species": "pacific",
+      "area": "Bay 3",
+      "placed": "2024-07-15",
+      "count": 150000,
+      "size_mm": 8,
+      "events": [
+        {
+          "on": "2024-10-01",
+          "kind": "grade",
+          "count": 122900,
+          "size_mm": 26
+        },
+        {
+          "on": "2025-02-04",
+          "kind": "grade",
+          "count": 113000,
+          "size_mm": 40
+        }
+      ]
+    },
+    {
+      "id": "O24-05",
+      "species": "pacific",
+      "area": "Outfall",
+      "placed": "2024-05-06",
+      "count": 40000,
+      "size_mm": 15,
+      "events": [
+        {
+          "on": "2024-08-12",
+          "kind": "grade",
+          "count": 35600,
+          "size_mm": 40
+        },
+        {
+          "on": "2025-01-07",
+          "kind": "move",
+          "area": "Creek"
+        },
+        {
+          "on": "2025-02-11",
+          "kind": "grade",
+          "count": 33800,
+          "size_mm": 63
+        }
+      ]
+    },
+    {
+      "id": "N23-09",
+      "species": "native",
+      "area": "Bay 3",
+      "placed": "2023-09-04",
+      "count": 20000,
+      "size_mm": 20,
+      "events": [
+        {
+          "on": "2024-05-14",
+          "kind": "grade",
+          "count": 16800,
+          "size_mm": 45
+        },
+        {
+          "on": "2024-09-24",
+          "kind": "grade",
+          "count": 15600,
+          "size_mm": 66
+        },
+        {
+          "on": "2025-01-28",
+          "kind": "harvest",
+          "count": 6000,
+          "kg": 282.0
+        }
+      ]
+    },
+    {
+      "id": "M24-03",
+      "species": "mussel",
+      "area": "Longline 1",
+      "placed": "2024-03-18",
+      "count": 300000,
+      "size_mm": 12,
+      "events": [
+        {
+          "on": "2024-07-08",
+          "kind": "loss",
+          "count": 21000
+        },
+        {
+          "on": "2024-10-14",
+          "kind": "grade",
+          "count": 217600,
+          "size_mm": 46
+        },
+        {
+          "on": "2025-01-13",
+          "kind": "harvest",
+          "count": 90000,
+          "kg": 740.0
+        },
+        {
+          "on": "2025-02-17",
+          "kind": "harvest",
+          "count": 70000,
+          "kg": 579.0
+        }
+      ]
+    },
+    {
+      "id": "K24-06",
+      "species": "manila",
+      "area": "Creek",
+      "placed": "2024-06-03",
+      "count": 80000,
+      "size_mm": 6,
+      "events": [
+        {
+          "on": "2024-09-30",
+          "kind": "grade",
+          "count": 64000,
+          "size_mm": 18
+        },
+        {
+          "on": "2025-02-24",
+          "kind": "grade",
+          "count": 58200,
+          "size_mm": 27
+        }
+      ]
+    }
+  ]
+}

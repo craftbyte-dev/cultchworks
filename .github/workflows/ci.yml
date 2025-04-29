@@ -161,6 +161,12 @@ jobs:
           ./cultchworks salinity examples/tank-probe.csv --depth 0.5m --format csv > probe-tank.csv
           head -97 examples/tank-log.csv | cmp - probe-tank.csv
           expect 3 ./cultchworks cycle probe-tank.csv --species pacific
+      - name: the farm record
+        run: |
+          ./cultchworks info examples/saltings.json
+          ./cultchworks info examples/saltings.json --on 2024-12-31 --units us
+          ./cultchworks info examples/saltings.json --format json > info.json
+          python3 -c "import json; assert len(json.load(open('info.json'))['lots']) == 8"
       - name: help for every command
         run: |
           ./cultchworks help
