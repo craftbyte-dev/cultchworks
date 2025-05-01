@@ -167,6 +167,10 @@ jobs:
           ./cultchworks info examples/saltings.json --on 2024-12-31 --units us
           ./cultchworks info examples/saltings.json --format json > info.json
           python3 -c "import json; assert len(json.load(open('info.json'))['lots']) == 8"
+          ./cultchworks lint examples/saltings.json
+          ./cultchworks lint --strict --on 2024-06-30 examples/saltings.json
+          set +e; ./cultchworks lint --strict examples/saltings.json; code=$?; set -e
+          test "$code" -eq 3
       - name: help for every command
         run: |
           ./cultchworks help
