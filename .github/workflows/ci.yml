@@ -171,6 +171,19 @@ jobs:
           ./cultchworks lint --strict --on 2024-06-30 examples/saltings.json
           set +e; ./cultchworks lint --strict examples/saltings.json; code=$?; set -e
           test "$code" -eq 3
+      - name: the record takes a season's work
+        run: |
+          before=$(sha256sum < examples/saltings.json)
+          cp examples/saltings.json season.json
+          ./cultchworks record grade season.json --lot B24-07 --on 2025-03-11 --count 110000 --size 44mm
+          ./cultchworks record harvest season.json --lot B24-04 --on 2025-03-12 --count 9000 --weight 0.3t
+          ./cultchworks record move season.json --lot B24-07 --on 2025-03-20 --to Creek
+          ./cultchworks record place season.json --lot B25-03 --species pacific --area Outfall --on 2025-03-14 --count 50000 --size 10mm
+          ./cultchworks lint season.json
+          ./cultchworks info season.json
+          set +e; ./cultchworks record move season.json --lot B24-07 --on 2025-01-01 --to Bay; code=$?; set -e
+          test "$code" -eq 1
+          test "$before" = "$(sha256sum < examples/saltings.json)"
       - name: help for every command
         run: |
           ./cultchworks help
