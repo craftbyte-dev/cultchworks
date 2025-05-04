@@ -171,6 +171,12 @@ jobs:
           ./cultchworks lint --strict --on 2024-06-30 examples/saltings.json
           set +e; ./cultchworks lint --strict examples/saltings.json; code=$?; set -e
           test "$code" -eq 3
+      - name: movement documents and recalls
+        run: |
+          ./cultchworks trace examples/saltings.json --lot M24-03 --on 2025-01-13 --toxins examples/toxin-results.csv
+          set +e; ./cultchworks trace examples/saltings.json --lot N23-09 --on 2025-01-28 --rain examples/creek-rain.csv; code=$?; set -e
+          test "$code" -eq 3
+          ./cultchworks trace examples/saltings.json --area "Bay 3" --from 2024-11-01 --format markdown
       - name: the record takes a season's work
         run: |
           before=$(sha256sum < examples/saltings.json)
