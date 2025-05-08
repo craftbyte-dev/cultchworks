@@ -170,6 +170,8 @@ jobs:
           ./cultchworks lint examples/saltings.json
           ./cultchworks inventory examples/saltings.json --on 2025-01-31
           ./cultchworks inventory examples/saltings.json --area Creek --units us --format csv
+          ./cultchworks plan examples/saltings.json --log examples/bay3-temps.csv --on 2025-01-31
+          ./cultchworks plan examples/saltings.json --water 8,8,9,11,14,17,19,19,17,14,11,9 --months 6 --format json > plan.json
           ./cultchworks lint --strict --on 2024-06-30 examples/saltings.json
           set +e; ./cultchworks lint --strict examples/saltings.json; code=$?; set -e
           test "$code" -eq 3
