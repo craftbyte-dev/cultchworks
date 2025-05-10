@@ -161,6 +161,8 @@ jobs:
           ./cultchworks salinity examples/tank-probe.csv --depth 0.5m --format csv > probe-tank.csv
           head -97 examples/tank-log.csv | cmp - probe-tank.csv
           expect 3 ./cultchworks cycle probe-tank.csv --species pacific
+          expect 0 ./cultchworks keep --species pacific --temp 5C --harvested "2025-03-10 06:00"
+          expect 3 ./cultchworks keep --species mussel --temp 13C --harvested "2025-03-10 06:00" --now "2025-03-12 06:00"
       - name: the farm record
         run: |
           ./cultchworks info examples/saltings.json
