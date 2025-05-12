@@ -163,6 +163,8 @@ jobs:
           expect 3 ./cultchworks cycle probe-tank.csv --species pacific
           expect 0 ./cultchworks keep --species pacific --temp 5C --harvested "2025-03-10 06:00"
           expect 3 ./cultchworks keep --species mussel --temp 13C --harvested "2025-03-10 06:00" --now "2025-03-12 06:00"
+          expect 3 ./cultchworks chain examples/consignment.csv --species pacific
+          expect 3 ./cultchworks chain examples/consignment.csv --species mussel --chill-within 3h --units us --format json
       - name: the farm record
         run: |
           ./cultchworks info examples/saltings.json
