@@ -52,6 +52,19 @@ func (f *form) ready() error {
 
 func (f *form) json() bool { return *f.format == jsonForm }
 
+// unitsFlag adds --units alone, for a command whose output has one form, and gives the
+// reader of it to call once the flags are parsed.
+func unitsFlag(fs *flag.FlagSet) func() (units.System, error) {
+	name := fs.String("units", "metric", "write metric or us units")
+	return func() (units.System, error) {
+		s, err := units.SystemNamed(*name)
+		if err != nil {
+			return units.System{}, usagef("--units: %v", err)
+		}
+		return s, nil
+	}
+}
+
 // table is a command's results: rows under a header and lines of notes after them.
 type table struct {
 	columns []string

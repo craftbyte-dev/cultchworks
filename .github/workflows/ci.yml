@@ -179,6 +179,12 @@ jobs:
           ./cultchworks lint --strict --on 2024-06-30 examples/saltings.json
           set +e; ./cultchworks lint --strict examples/saltings.json; code=$?; set -e
           test "$code" -eq 3
+      - name: the report
+        run: |
+          ./cultchworks report examples/saltings.json --log examples/bay3-temps.csv --on 2025-01-31 --out season.md
+          grep -q '^## The year ahead' season.md
+          ./cultchworks report examples/saltings.json --on 2024-06-30 > early.md
+          grep -q 'Nothing harvested yet' early.md
       - name: movement documents and recalls
         run: |
           ./cultchworks trace examples/saltings.json --lot M24-03 --on 2025-01-13 --toxins examples/toxin-results.csv
