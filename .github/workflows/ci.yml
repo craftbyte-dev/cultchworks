@@ -204,6 +204,14 @@ jobs:
           set +e; ./cultchworks record move season.json --lot B24-07 --on 2025-01-01 --to Bay; code=$?; set -e
           test "$code" -eq 1
           test "$before" = "$(sha256sum < examples/saltings.json)"
+      - name: a new farm and its schema
+        run: |
+          ./cultchworks new --name "Kestrel Bank" --area "North Flat:A:80x6" --area "Pool:B" --out new.json
+          ./cultchworks lint new.json
+          ./cultchworks schema --out farm.schema.json
+          python3 -c "import json; json.load(open('farm.schema.json'))"
+          set +e; ./cultchworks new --name "Again" --area "Pool:B" --out new.json; code=$?; set -e
+          test "$code" -ne 0
       - name: help for every command
         run: |
           ./cultchworks help
