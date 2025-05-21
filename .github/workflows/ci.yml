@@ -216,4 +216,7 @@ jobs:
         run: |
           ./cultchworks help
           ./cultchworks convert 3 fathoms --to m --kind length
+          ./cultchworks explain
+          ./cultchworks explain purifying --units us
+          ./cultchworks explain classes | grep -q "An area meeting no class is prohibited: no harvest."
           for c in $(./cultchworks help | awk '/^  [a-z]/ {print $1}'); do ./cultchworks help "$c" > /dev/null; done
