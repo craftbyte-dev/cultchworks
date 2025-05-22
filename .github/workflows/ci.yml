@@ -212,6 +212,12 @@ jobs:
           python3 -c "import json; json.load(open('farm.schema.json'))"
           set +e; ./cultchworks new --name "Again" --area "Pool:B" --out new.json; code=$?; set -e
           test "$code" -ne 0
+      - name: shell completion
+        run: |
+          if [ "$CI" = "true" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq zsh fish > /dev/null; fi
+          ./cultchworks completion bash > cultchworks.bash && bash -n cultchworks.bash
+          if command -v zsh; then ./cultchworks completion zsh > _cultchworks && zsh -n _cultchworks; fi
+          if command -v fish; then ./cultchworks completion fish > cultchworks.fish && fish --no-execute cultchworks.fish; fi
       - name: help for every command
         run: |
           ./cultchworks help

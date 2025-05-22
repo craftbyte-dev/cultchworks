@@ -121,7 +121,7 @@ var sections = []struct {
 	{"food safety", []string{"classify", "closure", "toxins", "bloom"}},
 	{"after harvest", []string{"depurate", "cycle", "keep", "chain"}},
 	{"the farm record", []string{"new", "info", "lint", "record", "trace", "inventory", "plan", "report", "schema"}},
-	{"help", []string{"explain", "convert"}},
+	{"help", []string{"explain", "convert", "completion"}},
 }
 
 // Sections is each section's title and commands, for the tests and the README.
