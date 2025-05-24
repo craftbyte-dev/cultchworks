@@ -75,6 +75,35 @@ jobs:
           echo "total coverage $total%"
           awk -v t="$total" 'BEGIN { exit !(t >= 90) }'
 
+  fuzz:
+    name: fuzz the readers
+    runs-on: ubuntu-24.04
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.5"
+          cache: false
+      - name: quantities
+        run: go test ./tests/units -run '^$' -fuzz '^FuzzParse$' -fuzztime 20s
+      - name: E. coli results
+        run: go test ./tests/classify -run '^$' -fuzz '^FuzzRead$' -fuzztime 20s
+      - name: toxin results
+        run: go test ./tests/toxins -run '^$' -fuzz '^FuzzRead$' -fuzztime 20s
+      - name: algae counts
+        run: go test ./tests/bloom -run '^$' -fuzz '^FuzzRead$' -fuzztime 20s
+      - name: rain logs
+        run: go test ./tests/closure -run '^$' -fuzz '^FuzzRead$' -fuzztime 20s
+      - name: sea temperature logs
+        run: go test ./tests/sealog -run '^$' -fuzz '^FuzzRead$' -fuzztime 20s
+      - name: grading sheets
+        run: go test ./tests/grading -run '^$' -fuzz '^FuzzRead$' -fuzztime 20s
+      - name: tank logs
+        run: go test ./tests/depuration -run '^$' -fuzz '^FuzzReadLog$' -fuzztime 20s
+      - name: consignment loggers
+        run: go test ./tests/shelf -run '^$' -fuzz '^FuzzReadLog$' -fuzztime 20s
+
   examples:
     name: examples through the command line
     runs-on: ubuntu-24.04
