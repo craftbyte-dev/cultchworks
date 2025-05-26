@@ -103,6 +103,12 @@ jobs:
         run: go test ./tests/depuration -run '^$' -fuzz '^FuzzReadLog$' -fuzztime 20s
       - name: consignment loggers
         run: go test ./tests/shelf -run '^$' -fuzz '^FuzzReadLog$' -fuzztime 20s
+      - name: tide sites
+        run: go test ./tests/tide -run '^$' -fuzz '^FuzzRead$' -fuzztime 20s
+      - name: farm records
+        run: go test ./tests/farm -run '^$' -fuzz '^FuzzRead$' -fuzztime 45s
+      - name: the command line
+        run: go test ./tests/cli -run '^$' -fuzz '^FuzzRun$' -fuzztime 60s
 
   examples:
     name: examples through the command line
