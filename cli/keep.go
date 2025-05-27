@@ -104,7 +104,7 @@ func keepCommand(c *call) error {
 	for c := 2.0; c <= 12; c += 2 {
 		t.add(u.Write(c, units.Temperature, 0), num(shelf.Days(s, c), 1))
 	}
-	t.say("%s keep %s out of the water at %s.", capital(s.Name), units.Hours(days*24), u.Write(temp, units.Temperature, 1))
+	t.say("%s keeps %s out of the water at %s.", capital(s.Name), units.Hours(days*24), u.Write(temp, units.Temperature, 1))
 	if useBy != "" {
 		t.say("Out of the water %s: use by %s.", harvested.Format("2006-01-02 15:04"), useBy)
 	}

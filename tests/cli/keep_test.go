@@ -11,7 +11,7 @@ func TestKeep(t *testing.T) {
 	r := run("keep", "--species", "pacific", "--temp", "5C", "--harvested", "2025-03-10 06:00")
 	code(t, r, cli.OK)
 	has(t, r, "kept at  days out of water", "4 C      12.0", "12 C     5.8",
-		"Pacific oyster keep 10 days 22.8 h out of the water at 5.0 C.",
+		"Pacific oyster keeps 10 days 22.8 h out of the water at 5.0 C.",
 		"Out of the water 2025-03-10 06:00: use by 2025-03-21 04:47.")
 	has(t, run("keep", "--species", "pacific", "--temp", "41F", "--units", "us"), "39 F     12.0", "at 41.0 F")
 }
