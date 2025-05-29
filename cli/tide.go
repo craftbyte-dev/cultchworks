@@ -3,14 +3,17 @@ package cli
 import (
 	"fmt"
 	"os"
+	"time"
 
+	"github.com/craftbyte-dev/cultchworks/svg"
 	"github.com/craftbyte-dev/cultchworks/tide"
+	"github.com/craftbyte-dev/cultchworks/units"
 )
 
 func init() {
 	register("tide", command{
 		about:   "predict a site's high and low waters from its harmonic constituents",
-		usage:   "cultchworks tide SITE.json --from DATE [--days N] [--format F] [--units U]",
+		usage:   "cultchworks tide SITE.json --from DATE [--days N] [--svg FILE] [--format F] [--units U]",
 		example: "cultchworks tide examples/bay3-tide.json --from 2025-03-01 --days 2",
 		run:     tideCommand,
 	})
@@ -33,6 +36,7 @@ func tideCommand(c *call) error {
 	fs := c.options()
 	fromText := fs.String("from", "", "the first day")
 	days := fs.Int("days", 1, "the days to predict")
+	draw := fs.String("svg", "", "draw the curve with its high and low waters in a new SVG file")
 	f := formFlags(fs)
 	words, err := c.parse(fs)
 	if err != nil {
@@ -58,7 +62,13 @@ func tideCommand(c *call) error {
 	if err != nil {
 		return err
 	}
-	turns := site.Turns(from, from.AddDate(0, 0, *days))
+	to := from.AddDate(0, 0, *days)
+	turns := site.Turns(from, to)
+	if *draw != "" {
+		if err := drawTo(*draw, tideChart(site, turns, from, to, f.units)); err != nil {
+			return err
+		}
+	}
 	if f.json() {
 		var rows []map[string]any
 		for _, t := range turns {
@@ -72,9 +82,9 @@ func tideCommand(c *call) error {
 	for _, x := range turns {
 		kind := "low"
 		if x.High {
-			kind, hi = "high", maxf(hi, x.Height)
+			kind, hi = "high", max(hi, x.Height)
 		} else {
-			lo = minf(lo, x.Height)
+			lo = min(lo, x.Height)
 		}
 		t.add(x.At.Format("Mon 02 Jan"), x.At.Format("15:04"), kind, u.Depth(x.Height))
 	}
@@ -82,19 +92,27 @@ func tideCommand(c *call) error {
 	if hi > lo {
 		t.say("The biggest range over %s is %s.", count(*days, "day"), u.Depth(hi-lo))
 	}
+	if *draw != "" {
+		t.say("Drew the curve in %s.", *draw)
+	}
 	return f.show(c.out, t)
 }
 
-func maxf(a, b float64) float64 {
-	if a > b {
-		return a
+// tideChart is the curve every ten minutes, its turns marked with their times, and the
+// mean level across it.
+func tideChart(site tide.Site, turns []tide.Turn, from, to time.Time, u units.System) svg.Chart {
+	var curve []svg.Point
+	for at := from; !at.After(to); at = at.Add(10 * time.Minute) {
+		curve = append(curve, svg.Point{At: at, V: inUnits(u, site.Height(at), units.Length)})
 	}
-	return b
-}
-
-func minf(a, b float64) float64 {
-	if a < b {
-		return a
+	ch := svg.Chart{Title: site.Name + ", height above chart datum", Unit: u.Unit(units.Length),
+		Series: []svg.Series{{Name: "predicted height", Points: curve}},
+		Levels: []svg.Level{{Name: "mean level", V: inUnits(u, site.Mean, units.Length)}}}
+	if len(turns) <= 60 {
+		for _, x := range turns {
+			ch.Marks = append(ch.Marks, svg.Mark{Point: svg.Point{At: x.At, V: inUnits(u, x.Height, units.Length)},
+				Label: x.At.Format("15:04")})
+		}
 	}
-	return b
+	return ch
 }

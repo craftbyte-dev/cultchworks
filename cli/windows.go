@@ -83,7 +83,7 @@ func windows(c *call) error {
 		ws := site.Below(day.Add(start), day.Add(end), level)
 		best := 0.0
 		for _, w := range ws {
-			best = maxf(best, w.Hours())
+			best = max(best, w.Hours())
 		}
 		if best < least {
 			findings = append(findings, fmt.Sprintf("%s has no window of %s", day.Format("Mon 02 Jan"), units.Hours(least)))

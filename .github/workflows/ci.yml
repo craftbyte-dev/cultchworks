@@ -162,6 +162,8 @@ jobs:
           }
           expect 3 ./cultchworks water examples/bay3-temps.csv --species pacific
           expect 0 ./cultchworks tide examples/bay3-tide.json --from 2025-03-01 --days 2
+          expect 0 ./cultchworks tide examples/bay3-tide.json --from 2025-03-01 --days 14 --svg tide.svg
+          python3 -c "import xml.dom.minidom; xml.dom.minidom.parse('tide.svg')"
           expect 3 ./cultchworks windows examples/bay3-tide.json --from 2025-03-01 --days 7 --below 1.4m --least 2h
           expect 0 ./cultchworks salinity --conductivity 34.02mS/cm --temp 10.2C --depth 0.5m
           expect 0 ./cultchworks salinity --salinity 31 --temp 52F --units us

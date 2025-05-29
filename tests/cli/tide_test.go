@@ -2,6 +2,9 @@ package cli_test
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/craftbyte-dev/cultchworks/cli"
@@ -42,4 +45,31 @@ func TestTideRefusals(t *testing.T) {
 	refused(t, run("tide", tideSite, "--from", "2025-03-01", "--days", "0"), "--days")
 	code(t, run("tide", "missing.json", "--from", "2025-03-01"), cli.Failed)
 	code(t, run("tide", writeSheet(t, "{}"), "--from", "2025-03-01"), cli.Failed)
+}
+
+func TestTideDrawsTheCurve(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "tide.svg")
+	r := run("tide", tideSite, "--from", "2025-03-01", "--days", "2", "--svg", p)
+	code(t, r, cli.OK)
+	has(t, r, "Drew the curve in "+p+".")
+	data, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	svg := string(data)
+	for _, want := range []string{"Bay 3 trestles, height above chart datum", ">mean level<", ">04:21<", ">23:33<", ">m<"} {
+		if !strings.Contains(svg, want) {
+			t.Errorf("the chart lacks %q", want)
+		}
+	}
+	if n := strings.Count(svg, "<circle "); n != 8 {
+		t.Errorf("%d turns marked", n)
+	}
+	refused(t, run("tide", tideSite, "--from", "2025-03-01", "--svg", p), "is there already")
+	// In feet the axis is in feet, and json still draws.
+	q := filepath.Join(t.TempDir(), "feet.svg")
+	code(t, run("tide", tideSite, "--from", "2025-03-01", "--units", "us", "--format", "json", "--svg", q), cli.OK)
+	if data, err := os.ReadFile(q); err != nil || !strings.Contains(string(data), ">ft<") || !strings.Contains(string(data), ">20<") {
+		t.Errorf("%v %s", err, data)
+	}
 }
