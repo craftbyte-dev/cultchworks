@@ -11,6 +11,7 @@ import (
 	"github.com/craftbyte-dev/cultchworks/growth"
 	"github.com/craftbyte-dev/cultchworks/sealog"
 	"github.com/craftbyte-dev/cultchworks/species"
+	"github.com/craftbyte-dev/cultchworks/svg"
 	"github.com/craftbyte-dev/cultchworks/units"
 )
 
@@ -18,8 +19,7 @@ func init() {
 	register("grow", command{
 		about: "grow a seed size month by month through a year of sea temperatures, and say when it reaches market",
 		usage: "cultchworks grow --species S --seed SIZE --start DATE (--water T1,...,T12 | --log LOG.csv) [--months N]\n" +
-			"       [--to SIZE]" +
-			" [--format F] [--units U]",
+			"       [--to SIZE] [--svg FILE] [--format F] [--units U]",
 		example: "cultchworks grow --species pacific --seed 12mm --start 2025-04-01 --water 8,8,9,11,14,17,19,19,17,14,11,9",
 		run:     grow,
 	})
@@ -84,6 +84,7 @@ func grow(c *call) error {
 	logPath := fs.String("log", "", "a sea temperature log, for the days it holds")
 	months := fs.Int("months", 24, "the months to grow it for")
 	toText := fs.String("to", "", "the size to grow it to; the species' market size if not given")
+	draw := fs.String("svg", "", "draw the shell length day by day in a new SVG file")
 	f := formFlags(fs)
 	if err := c.parseNone(fs); err != nil {
 		return err
@@ -130,6 +131,11 @@ func grow(c *call) error {
 	if errors.Is(reachErr, growth.ErrNever) {
 		finding = fmt.Sprintf("it does not reach %s in %s", u.ShellLength(target/1000), count(*months, "month"))
 	}
+	if *draw != "" {
+		if err := drawTo(*draw, growChart(s, points, target, at, reachErr == nil, u)); err != nil {
+			return err
+		}
+	}
 	if f.json() {
 		var rows []map[string]any
 		for _, p := range monthly(points) {
@@ -159,7 +165,36 @@ func grow(c *call) error {
 	} else {
 		t.check("%s", finding)
 	}
+	if *draw != "" {
+		t.say("Drew the growth in %s.", *draw)
+	}
 	return f.show(c.out, t)
+}
+
+// shellIn gives a shell length in mm in the system's unit for shells.
+func shellIn(u units.System, mm float64) float64 {
+	v, err := units.To(mm/1000, units.Length, u.Shell)
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
+// growChart is the shell length day by day, the size it is grown to across it, and the
+// day it gets there.
+func growChart(s species.Species, points []growth.Point, target float64, at growth.Point, reached bool,
+	u units.System) svg.Chart {
+	line := make([]svg.Point, len(points))
+	for i, p := range points {
+		line[i] = svg.Point{At: p.Day, V: shellIn(u, p.Length)}
+	}
+	ch := svg.Chart{Title: capital(s.Name) + ", shell length", Unit: u.Shell,
+		Series: []svg.Series{{Name: "shell length", Points: line}},
+		Levels: []svg.Level{{Name: "grown to " + u.ShellLength(target/1000), V: shellIn(u, target)}}}
+	if reached {
+		ch.Marks = []svg.Mark{{Point: svg.Point{At: at.Day, V: shellIn(u, at.Length)}, Label: at.Day.Format(dateLayout)}}
+	}
+	return ch
 }
 
 // waterFor is the water to grow in: a log's days where it has them, and the months given

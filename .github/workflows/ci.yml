@@ -132,7 +132,8 @@ jobs:
           }
           expect 0 ./cultchworks species
           expect 0 ./cultchworks species pacific --units us
-          expect 0 ./cultchworks grow --species pacific --seed 12mm --start 2025-04-01 --water 8,8,9,11,14,17,19,19,17,14,11,9
+          expect 0 ./cultchworks grow --species pacific --seed 12mm --start 2025-04-01 --water 8,8,9,11,14,17,19,19,17,14,11,9 --svg grow.svg
+          python3 -c "import xml.dom.minidom; xml.dom.minidom.parse('grow.svg')"
           expect 0 ./cultchworks grow --species pacific --seed 12mm --start 2024-04-01 --log examples/bay3-temps.csv
           expect 0 ./cultchworks grade examples/b24-07-grading.csv --species pacific
           expect 0 ./cultchworks stock --species pacific --count 120000 --size 22mm
@@ -161,6 +162,8 @@ jobs:
             if [ "$got" -ne "$want" ]; then echo "exit $got from $*, wanted $want"; exit 1; fi
           }
           expect 3 ./cultchworks water examples/bay3-temps.csv --species pacific
+          expect 3 ./cultchworks water examples/bay3-temps.csv --species mussel --units us --svg water.svg
+          python3 -c "import xml.dom.minidom; xml.dom.minidom.parse('water.svg')"
           expect 0 ./cultchworks tide examples/bay3-tide.json --from 2025-03-01 --days 2
           expect 0 ./cultchworks tide examples/bay3-tide.json --from 2025-03-01 --days 14 --svg tide.svg
           python3 -c "import xml.dom.minidom; xml.dom.minidom.parse('tide.svg')"
