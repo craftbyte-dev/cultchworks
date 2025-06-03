@@ -23,7 +23,7 @@ go test ./...
 | hatchery | `feed`, `spat` |
 | the gear | `longline`, `mooring`, `crew` |
 | the water | `water`, `tide`, `windows`, `salinity`, `oxygen` |
-| food safety | `classify`, `closure`, `toxins`, `bloom` |
+| food safety | `classify`, `closure`, `toxins`, `bloom`, `sampling` |
 | after harvest | `depurate`, `cycle`, `keep`, `chain` |
 | the farm record | `new`, `info`, `lint`, `record`, `trace`, `inventory`, `plan`, `report`, `schema` |
 | help | `explain`, `convert`, `completion` |

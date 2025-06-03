@@ -104,7 +104,8 @@ func TestBashCompletes(t *testing.T) {
 		"cultchworks keep --species p":           "pacific",
 		"cultchworks record ":                    "place grade move loss harvest",
 		"cultchworks convert 3 fathoms --kind v": "volume",
-		"cultchworks help sa":                    "salinity",
+		"cultchworks help sal":                   "salinity",
+		"cultchworks help sam":                   "sampling",
 		"cultchworks lint sea":                   "season.json",
 		"cultchworks mooring --anchor e":         "embedment",
 	} {
