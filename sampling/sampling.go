@@ -237,3 +237,40 @@ func Samples(visits []Visit) int {
 	}
 	return n
 }
+
+// Taken is the days a test's samples were taken, by area.
+type Taken map[string][]time.Time
+
+// Whole lists a rule's periods that fall wholly from one day up to another, on the grid a
+// plan from that day would use; a period cut by either end is left out, since its sample
+// may lie past the end.
+func (r Rule) Whole(from, to time.Time) []Period {
+	from, to = midnight(from), midnight(to)
+	// eight weeks either side keeps the weeks and fortnights where they were
+	var out []Period
+	for _, p := range r.Periods(from.AddDate(0, 0, -56), to.AddDate(0, 0, 56)) {
+		if !p.From.Before(from) && !p.To.After(to) {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// Missing lists the whole periods of a rule in which an area had no sample, from one day
+// up to another.
+func Missing(r Rule, area string, from, to time.Time, days []time.Time) []Miss {
+	var out []Miss
+	for _, p := range r.Whole(from, to) {
+		found := false
+		for _, d := range days {
+			if p.Contains(midnight(d)) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			out = append(out, Miss{Area: area, Test: r.Test, Period: p})
+		}
+	}
+	return out
+}

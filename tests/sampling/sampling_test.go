@@ -2,6 +2,7 @@ package sampling_test
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -204,5 +205,42 @@ func TestAPlanRefuses(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), c.why) {
 			t.Errorf("%v, wanted %q", err, c.why)
 		}
+	}
+}
+
+// Only whole periods are judged, on the grid a plan from the first day would use.
+func TestWholePeriods(t *testing.T) {
+	r := sampling.Rules[2]
+	if got := periods(r.Whole(day("2025-01-01"), day("2025-03-01"))); got !=
+		"01-13..01-26 fortnightly 01-27..02-09 fortnightly 02-10..02-23 fortnightly" {
+		t.Errorf("%s", got)
+	}
+	// A plan from the same day runs on the same fortnights.
+	plan := r.Periods(day("2025-01-01"), day("2025-03-01"))
+	for _, p := range r.Whole(day("2025-01-01"), day("2025-03-01")) {
+		if !slices.Contains(plan, p) {
+			t.Errorf("%v is not in the plan's periods", p)
+		}
+	}
+	if got := r.Whole(day("2025-01-08"), day("2025-01-12")); len(got) != 0 {
+		t.Errorf("%v", got)
+	}
+}
+
+func TestMissing(t *testing.T) {
+	r := sampling.Rules[1] // biotoxins
+	days := []time.Time{day("2025-04-02"), day("2025-04-16"), time.Date(2025, 4, 24, 15, 30, 0, 0, time.UTC)}
+	got := sampling.Missing(r, "Bay", day("2025-03-01"), day("2025-05-05"), days)
+	var out []string
+	for _, m := range got {
+		out = append(out, m.Area+" "+m.Test+" "+m.Period.From.Format("01-02")+" "+m.Period.Every.String())
+	}
+	// March went without, and the week of 7 April; a sample in the afternoon counts for
+	// its day.
+	if strings.Join(out, "|") != "Bay biotoxins 03-01 monthly|Bay biotoxins 04-07 weekly|Bay biotoxins 04-28 weekly" {
+		t.Errorf("%s", strings.Join(out, "|"))
+	}
+	if got := sampling.Missing(r, "Bay", day("2025-04-07"), day("2025-04-14"), nil); len(got) != 1 {
+		t.Errorf("%v", got)
 	}
 }

@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -58,14 +59,8 @@ func samplingCommand(c *call) error {
 	}
 	var areas []string
 	if *areasText != "" {
-		seen := map[string]bool{}
-		for _, a := range strings.Split(*areasText, ",") {
-			a = strings.TrimSpace(a)
-			if a == "" || seen[a] {
-				return usagef("--areas: %q is empty or given twice", a)
-			}
-			seen[a] = true
-			areas = append(areas, a)
+		if areas, err = areaNames(*areasText); err != nil {
+			return err
 		}
 	} else {
 		rec, err := readFarm(*recordPath)
@@ -127,7 +122,7 @@ func samplingCommand(c *call) error {
 	if err != nil {
 		return usagef("%v", err)
 	}
-	findings := missed(misses)
+	findings := missed(misses, "no day fit to sample")
 	if f.json() {
 		rows := []map[string]any{}
 		for _, v := range visits {
@@ -169,9 +164,9 @@ func samplingCommand(c *call) error {
 	return f.show(c.out, t)
 }
 
-// missed gathers the periods with no day fit to go out into one finding each, naming the
-// areas and tests left without a sample.
-func missed(misses []sampling.Miss) []string {
+// missed gathers the misses in each period into one finding, naming the areas and tests
+// left without a sample after the lead given.
+func missed(misses []sampling.Miss, lead string) []string {
 	type gap struct {
 		from, to     time.Time
 		every        sampling.Every
@@ -189,10 +184,8 @@ func missed(misses []sampling.Miss) []string {
 		return g
 	}
 	add := func(list []string, x string) []string {
-		for _, y := range list {
-			if y == x {
-				return list
-			}
+		if slices.Contains(list, x) {
+			return list
 		}
 		return append(list, x)
 	}
@@ -203,7 +196,7 @@ func missed(misses []sampling.Miss) []string {
 	nouns := map[sampling.Every]string{sampling.Weekly: "week", sampling.Fortnightly: "fortnight", sampling.Monthly: "month"}
 	out := make([]string, len(gaps))
 	for i, g := range gaps {
-		out[i] = fmt.Sprintf("no day fit to sample %s for %s in the %s from %s to %s", joinWords(g.areas), joinWords(g.tests),
+		out[i] = fmt.Sprintf("%s %s for %s in the %s from %s to %s", lead, joinWords(g.areas), joinWords(g.tests),
 			nouns[g.every], g.from.Format(dateLayout), g.to.AddDate(0, 0, -1).Format(dateLayout))
 	}
 	return out

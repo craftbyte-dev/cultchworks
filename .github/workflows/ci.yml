@@ -188,6 +188,8 @@ jobs:
           expect 3 ./cultchworks bloom examples/phyto-counts.csv --on 2025-02-12 --format json
           expect 3 ./cultchworks sampling --record examples/saltings.json --from 2025-04-01 --to 2025-05-01 --site examples/bay3-tide.json --below 1.6m
           expect 0 ./cultchworks sampling --areas "Bay 3,Creek" --from 2025-01-01 --to 2025-12-31 --format csv
+          expect 3 ./cultchworks monitoring --ecoli examples/ecoli-results.csv --toxins examples/toxin-results.csv --counts examples/phyto-counts.csv
+          expect 0 ./cultchworks monitoring --toxins examples/toxin-results.csv --from 2024-04-01 --to 2025-01-01 --format json
       - name: after harvest
         # the probe log, worked into salinity, is a tank log the cycle reads
         run: |
