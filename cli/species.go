@@ -58,6 +58,8 @@ func speciesCommand(c *call) error {
 	t.add("sold from", fmt.Sprintf("%s, about %s", u.ShellLength(s.Market/1000), u.Each(s.Weight(s.Market)/1000)))
 	t.add("salinity", salinityBand(s))
 	t.add("spawns from", u.Write(s.Spawns, units.Temperature, 0))
+	t.add("ripens after", fmt.Sprintf("%s degree days above %s", num(s.Ripen*degreeScale(u), 0),
+		u.Write(s.RipenAbove, units.Temperature, 1)))
 	t.add("purify above", u.Write(s.Depurate, units.Temperature, 0))
 	t.add("purify from", "salinity "+num(s.DepurateSalinity, 1))
 	for _, g := range s.Grades {
@@ -84,5 +86,5 @@ func speciesDoc(s species.Species) map[string]any {
 	return map[string]any{"key": s.Key, "name": s.Name, "latin": s.Latin, "group": string(s.Group),
 		"grows_c": []float64{s.Low, s.Best, s.High}, "length_inf_mm": s.LInf, "k_per_year": s.K,
 		"market_mm": s.Market, "market_g": fixed(s.Weight(s.Market), 1), "salinity": []float64{s.SalinityLow, s.SalinityHigh},
-		"purify_above_c": s.Depurate, "purify_salinity_from": s.DepurateSalinity, "spawns_c": s.Spawns, "grades": grades}
+		"purify_above_c": s.Depurate, "purify_salinity_from": s.DepurateSalinity, "spawns_c": s.Spawns, "ripen_degree_days": s.Ripen, "ripen_above_c": s.RipenAbove, "grades": grades}
 }

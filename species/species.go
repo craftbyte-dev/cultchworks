@@ -48,6 +48,9 @@ type Species struct {
 	DepurateSalinity float64
 	// Spawns is the water it spawns in once it reaches, degrees C.
 	Spawns float64
+	// Its gonads ripen once the water has given Ripen degree days above RipenAbove, C,
+	// counted from the new year: until then warm water does not set it spawning.
+	Ripen, RipenAbove float64
 	// Grades are the sizes it sells by, heaviest first; empty where it sells by length.
 	Grades []Grade
 }
@@ -57,19 +60,20 @@ var oysterGrades = []Grade{{"1", 110}, {"2", 85}, {"3", 70}, {"4", 50}}
 var catalogue = []Species{
 	{Key: "pacific", Name: "Pacific oyster", Latin: "Magallana gigas", Group: Oyster, LInf: 160, K: 0.85,
 		Low: 8, Best: 20, High: 30, A: 0.0004, B: 2.8, Market: 75, SalinityLow: 12, SalinityHigh: 38,
-		Depurate: 8, DepurateSalinity: 20.5, Spawns: 18, Grades: oysterGrades},
+		Depurate: 8, DepurateSalinity: 20.5, Spawns: 18, Ripen: 600, RipenAbove: 10.5, Grades: oysterGrades},
 	{Key: "native", Name: "native oyster", Latin: "Ostrea edulis", Group: Oyster, LInf: 110, K: 0.45,
 		Low: 6, Best: 17, High: 25, A: 0.0009, B: 2.6, Market: 70, SalinityLow: 24, SalinityHigh: 38,
-		Depurate: 5, DepurateSalinity: 25, Spawns: 15, Grades: []Grade{{"1", 80}, {"2", 65}, {"3", 50}}},
+		Depurate: 5, DepurateSalinity: 25, Spawns: 15, Ripen: 500, RipenAbove: 10,
+		Grades: []Grade{{"1", 80}, {"2", 65}, {"3", 50}}},
 	{Key: "eastern", Name: "eastern oyster", Latin: "Crassostrea virginica", Group: Oyster, LInf: 140, K: 0.7,
 		Low: 10, Best: 24, High: 32, A: 0.0003, B: 2.85, Market: 76, SalinityLow: 8, SalinityHigh: 35,
-		Depurate: 10, DepurateSalinity: 14, Spawns: 20, Grades: oysterGrades},
+		Depurate: 10, DepurateSalinity: 14, Spawns: 20, Ripen: 700, RipenAbove: 10, Grades: oysterGrades},
 	{Key: "mussel", Name: "blue mussel", Latin: "Mytilus edulis", Group: Mussel, LInf: 80, K: 1.1,
 		Low: 4, Best: 15, High: 24, A: 0.0001, B: 2.95, Market: 50, SalinityLow: 15, SalinityHigh: 38,
-		Depurate: 5, DepurateSalinity: 19, Spawns: 10},
+		Depurate: 5, DepurateSalinity: 19, Spawns: 10, Ripen: 700, RipenAbove: 5},
 	{Key: "manila", Name: "Manila clam", Latin: "Ruditapes philippinarum", Group: Clam, LInf: 55, K: 0.6,
 		Low: 8, Best: 20, High: 28, A: 0.0002, B: 3.0, Market: 35, SalinityLow: 20, SalinityHigh: 38,
-		Depurate: 12, DepurateSalinity: 20.5, Spawns: 14},
+		Depurate: 12, DepurateSalinity: 20.5, Spawns: 14, Ripen: 550, RipenAbove: 8},
 }
 
 // All lists the species by key.

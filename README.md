@@ -19,7 +19,7 @@ go test ./...
 
 | section | commands |
 |---|---|
-| the stock | `species`, `grow`, `grade`, `stock` |
+| the stock | `species`, `grow`, `grade`, `stock`, `spawning` |
 | hatchery | `feed`, `spat` |
 | the gear | `longline`, `mooring`, `crew` |
 | the water | `water`, `tide`, `windows`, `salinity`, `oxygen` |
@@ -127,7 +127,7 @@ year ahead, and `report` writes all of it as one Markdown page.
 | file | what it holds | read by |
 |---|---|---|
 | `examples/saltings.json` | a farm record: four areas and eight lots | `info`, `lint`, `record`, `trace`, `inventory`, `plan`, `report` |
-| `examples/bay3-temps.csv` | 2024's sea temperatures every three hours | `water`, `grow`, `plan`, `report` |
+| `examples/bay3-temps.csv` | 2024's sea temperatures every three hours | `water`, `grow`, `spawning`, `plan`, `report` |
 | `examples/bay3-tide.json` | a tide site's harmonic constituents | `tide`, `windows`, `crew` |
 | `examples/b24-07-grading.csv` | a grading sheet for one batch | `grade` |
 | `examples/ecoli-results.csv` | three areas' E. coli results since July 2021 | `classify` |

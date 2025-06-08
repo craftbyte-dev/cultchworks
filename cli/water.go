@@ -88,11 +88,7 @@ func water(c *call) error {
 		return emit(c.out, map[string]any{"months": rows, "findings": listOf(findings...)}, findings)
 	}
 	u := f.units
-	// A degree day is counted in the degrees the results are written in.
-	scale := 1.0
-	if u.Temperature == "F" {
-		scale = 1.8
-	}
+	scale := degreeScale(u)
 	t := table{columns: []string{"month", "mean", "low", "high", "readings", "degree days"}}
 	total := 0.0
 	for _, m := range months {
@@ -135,4 +131,12 @@ func waterChart(log []sealog.Reading, s species.Species, u units.System) svg.Cha
 		Series: []svg.Series{{Name: "daily mean", Points: line}},
 		Levels: []svg.Level{level(capital(s.Name)+" stops growing under", s.Low), level("grows fastest at", s.Best),
 			level("spawns at", s.Spawns)}}
+}
+
+// degreeScale is how many of the system's degrees make a degree C, for degree days.
+func degreeScale(u units.System) float64 {
+	if u.Temperature == "F" {
+		return 1.8
+	}
+	return 1
 }
