@@ -245,6 +245,8 @@ jobs:
           ./cultchworks record move season.json --lot B24-07 --on 2025-03-20 --to Creek
           ./cultchworks record place season.json --lot B25-03 --species pacific --area Outfall --on 2025-03-14 --count 50000 --size 10mm
           ./cultchworks lint season.json
+          set +e; ./cultchworks cost season.json --prices examples/costs.json --price 1.50; code=$?; set -e
+          test "$code" -eq 3
           ./cultchworks info season.json
           set +e; ./cultchworks record move season.json --lot B24-07 --on 2025-01-01 --to Bay; code=$?; set -e
           test "$code" -eq 1

@@ -1,0 +1,11 @@
+{
+  "currency": "£",
+  "seed_per_thousand": {"pacific": 14.5, "native": 60, "eastern": 18, "mussel": 0.9, "manila": 11},
+  "bag": 6.8,
+  "bag_years": 5,
+  "lease_per_bag_year": 1.2,
+  "labour_per_hour": 17.5,
+  "hours_per_bag_year": 0.75,
+  "grading_per_thousand": 2.4,
+  "depuration_per_kg": 0.35
+}

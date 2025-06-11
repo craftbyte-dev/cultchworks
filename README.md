@@ -25,7 +25,7 @@ go test ./...
 | the water | `water`, `tide`, `windows`, `salinity`, `oxygen` |
 | food safety | `classify`, `closure`, `toxins`, `bloom`, `sampling`, `monitoring` |
 | after harvest | `depurate`, `cycle`, `keep`, `chain` |
-| the farm record | `new`, `info`, `lint`, `record`, `trace`, `inventory`, `plan`, `report`, `schema` |
+| the farm record | `new`, `info`, `lint`, `record`, `trace`, `inventory`, `plan`, `cost`, `report`, `schema` |
 | help | `explain`, `convert`, `completion` |
 
 `cultchworks help <command>` shows a command's options and an example, and
@@ -137,6 +137,7 @@ year ahead, and `report` writes all of it as one Markdown page.
 | `examples/tank-log.csv` | a depuration tank's temperature and salinity | `cycle` |
 | `examples/tank-probe.csv` | the same tank's probe, in conductivity | `salinity` |
 | `examples/consignment.csv` | a temperature logger that rode with a harvest | `chain` |
+| `examples/costs.json` | a farm's prices: seed, bags, lease, labour, grading and purifying | `cost` |
 
 ## Output and exit codes
 
