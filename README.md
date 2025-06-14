@@ -92,6 +92,44 @@ Pacific oyster keeps 10 days 22.8 h out of the water at 5.0 C.
 Out of the water 2025-03-10 06:00: use by 2025-03-21 04:47.
 ```
 
+When a year's water ripens the oysters and lets them spawn, which thins the meat:
+
+```
+$ cultchworks spawning examples/bay3-temps.csv --species pacific
+  month    mean    degree days  by its end  spawning days
+  2024-01  8.2 C   0            0           0
+  2024-02  8.3 C   0            0           0
+  2024-03  9.7 C   1            1           0
+  2024-04  12.2 C  50           51          0
+  2024-05  15.1 C  141          192         0
+  2024-06  17.6 C  212          404         0
+  2024-07  19.0 C  262          666         8
+  2024-08  18.9 C  261          927         31
+  2024-09  17.5 C  209          1136        7
+  2024-10  14.8 C  113          1249        0
+  2024-11  12.1 C  48           1297        0
+  2024-12  9.6 C   0            1297        0
+
+Pacific oyster ripens after 600 degree days above 10.5 C and spawns in 18 C or warmer, 3 days in a row.
+Ripe on 2024-07-24.
+Spawning water 2024-07-24 to 2024-09-07 (46 days).
+5 days with no reading count no degree days and break a spell.
+```
+
+## Food safety and monitoring
+
+`classify`, `closure`, `toxins` and `bloom` read the results the food authorities act
+on. `sampling` plans the E. coli, biotoxin and algae samples each area needs on working
+days with a low tide, and `monitoring` checks the samples taken against that plan, so a
+week an area went without is found before an inspector finds it.
+
+## Charts
+
+`tide`, `grow` and `water` take `--svg FILE` and draw what they give as a chart, in the
+units asked for: the tide curve with its high and low waters, a lot's shell length with
+the day it reaches size, and a year of daily sea temperatures against the temperatures a
+species grows and spawns at.
+
 ## The farm record
 
 A farm is kept in one JSON file: its areas, with their class and trestles, and its lots,
@@ -120,7 +158,8 @@ Longline 1, class A: 127600 alive in 1 lot.
 
 `lint` checks a record, `trace` writes a movement document for a harvest or every
 harvest from an area for a recall, `inventory` and `plan` count the stock and look a
-year ahead, and `report` writes all of it as one Markdown page.
+year ahead, `cost` prices each lot to date against a farm's own prices, and `report`
+writes all of it as one Markdown page.
 
 ## The example files
 

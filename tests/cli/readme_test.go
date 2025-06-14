@@ -63,7 +63,7 @@ func inRoot(t *testing.T) {
 
 func TestReadmeSamplesPrintWhatTheyShow(t *testing.T) {
 	samples := readmeSamples(t)
-	if len(samples) != 5 {
+	if len(samples) != 6 {
 		t.Fatalf("%d samples", len(samples))
 	}
 	inRoot(t)
@@ -144,10 +144,9 @@ func TestReadmeCompletesTheShells(t *testing.T) {
 }
 
 func TestTheReleaseIsTheOneTagged(t *testing.T) {
-	// The first release: the stock, the hatchery, the gear, the water, food safety, after
-	// harvest and the farm record.
-	if version.Number != "0.1.0" {
+	// The second release: charts, sampling and monitoring, spawning and costs.
+	if version.Number != "0.2.0" {
 		t.Errorf("version %s", version.Number)
 	}
-	has(t, run("version"), "cultchworks 0.1.0")
+	has(t, run("version"), "cultchworks 0.2.0")
 }
