@@ -162,6 +162,7 @@ jobs:
             if [ "$got" -ne "$want" ]; then echo "exit $got from $*, wanted $want"; exit 1; fi
           }
           expect 3 ./cultchworks water examples/bay3-temps.csv --species pacific
+          expect 0 ./cultchworks compare examples/bay3-temps.csv examples/creek-temps.csv --species pacific --seed 12mm --start 2025-04-01
           for s in pacific native eastern mussel manila; do expect 0 ./cultchworks spawning examples/bay3-temps.csv --species $s; done
           expect 3 ./cultchworks water examples/bay3-temps.csv --species mussel --units us --svg water.svg
           python3 -c "import xml.dom.minidom; xml.dom.minidom.parse('water.svg')"

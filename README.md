@@ -22,7 +22,7 @@ go test ./...
 | the stock | `species`, `grow`, `grade`, `stock`, `spawning` |
 | hatchery | `feed`, `spat` |
 | the gear | `longline`, `mooring`, `crew` |
-| the water | `water`, `tide`, `windows`, `salinity`, `oxygen` |
+| the water | `water`, `compare`, `tide`, `windows`, `salinity`, `oxygen` |
 | food safety | `classify`, `closure`, `toxins`, `bloom`, `sampling`, `monitoring` |
 | after harvest | `depurate`, `cycle`, `keep`, `chain` |
 | the farm record | `new`, `info`, `lint`, `record`, `trace`, `inventory`, `plan`, `cost`, `report`, `schema` |
@@ -166,7 +166,8 @@ writes all of it as one Markdown page.
 | file | what it holds | read by |
 |---|---|---|
 | `examples/saltings.json` | a farm record: four areas and eight lots | `info`, `lint`, `record`, `trace`, `inventory`, `plan`, `report` |
-| `examples/bay3-temps.csv` | 2024's sea temperatures every three hours | `water`, `grow`, `spawning`, `plan`, `report` |
+| `examples/bay3-temps.csv` | 2024's sea temperatures every three hours | `water`, `grow`, `spawning`, `compare`, `plan`, `report` |
+| `examples/creek-temps.csv` | the creek's temperatures every two hours in 2024, in Fahrenheit | `water`, `compare` |
 | `examples/bay3-tide.json` | a tide site's harmonic constituents | `tide`, `windows`, `crew` |
 | `examples/b24-07-grading.csv` | a grading sheet for one batch | `grade` |
 | `examples/ecoli-results.csv` | three areas' E. coli results since July 2021 | `classify` |
