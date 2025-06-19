@@ -2,7 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"os"
 
 	"github.com/craftbyte-dev/cultchworks/depuration"
 	"github.com/craftbyte-dev/cultchworks/species"
@@ -19,16 +18,7 @@ func init() {
 }
 
 func readTankLog(path string) ([]depuration.Reading, error) {
-	fh, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer fh.Close()
-	log, err := depuration.ReadLog(fh)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	return log, nil
+	return readFile(path, depuration.ReadLog)
 }
 
 func cycleCommand(c *call) error {

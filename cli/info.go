@@ -2,7 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"os"
 	"time"
 
 	"github.com/craftbyte-dev/cultchworks/farm"
@@ -19,18 +18,7 @@ func init() {
 	})
 }
 
-func readFarm(path string) (farm.Farm, error) {
-	fh, err := os.Open(path)
-	if err != nil {
-		return farm.Farm{}, err
-	}
-	defer fh.Close()
-	f, err := farm.Read(fh)
-	if err != nil {
-		return farm.Farm{}, fmt.Errorf("%s: %w", path, err)
-	}
-	return f, nil
-}
+func readFarm(path string) (farm.Farm, error) { return readFile(path, farm.Read) }
 
 // lastDay is the latest day the record mentions, so a record read without --on shows
 // where it stood when it was last written to.

@@ -2,7 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"os"
 
 	"github.com/craftbyte-dev/cultchworks/bloom"
 	"github.com/craftbyte-dev/cultchworks/toxins"
@@ -18,18 +17,7 @@ func init() {
 	})
 }
 
-func readCounts(path string) ([]bloom.Count, error) {
-	fh, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer fh.Close()
-	cs, err := bloom.Read(fh)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	return cs, nil
-}
+func readCounts(path string) ([]bloom.Count, error) { return readFile(path, bloom.Read) }
 
 func bloomCommand(c *call) error {
 	fs := c.options()

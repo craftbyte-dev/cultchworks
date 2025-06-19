@@ -2,7 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"os"
 	"strconv"
 	"strings"
 
@@ -34,18 +33,7 @@ func share(flag, text string) (float64, error) {
 	return v / div, nil
 }
 
-func readLots(path string) ([]grading.Lot, error) {
-	fh, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer fh.Close()
-	lots, err := grading.Read(fh)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	return lots, nil
-}
+func readLots(path string) ([]grading.Lot, error) { return readFile(path, grading.Read) }
 
 func gradeCommand(c *call) error {
 	fs := c.options()

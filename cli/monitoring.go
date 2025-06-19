@@ -2,16 +2,12 @@ package cli
 
 import (
 	"fmt"
-	"os"
 	"slices"
 	"sort"
 	"strings"
 	"time"
 
-	"github.com/craftbyte-dev/cultchworks/bloom"
-	"github.com/craftbyte-dev/cultchworks/classify"
 	"github.com/craftbyte-dev/cultchworks/sampling"
-	"github.com/craftbyte-dev/cultchworks/toxins"
 )
 
 func init() {
@@ -23,21 +19,6 @@ func init() {
 			"--counts examples/phyto-counts.csv",
 		run: monitoringCommand,
 	})
-}
-
-// readWith opens a file and reads it with a reader, naming the file in any error.
-func readWith[T any](path string, read func(*os.File) (T, error)) (T, error) {
-	fh, err := os.Open(path)
-	if err != nil {
-		var zero T
-		return zero, err
-	}
-	defer fh.Close()
-	v, err := read(fh)
-	if err != nil {
-		return v, fmt.Errorf("%s: %w", path, err)
-	}
-	return v, nil
 }
 
 func monitoringCommand(c *call) error {
@@ -77,7 +58,7 @@ func monitoringCommand(c *call) error {
 		}
 	}
 	if *ecoliPath != "" {
-		rs, err := readWith(*ecoliPath, func(fh *os.File) ([]classify.Result, error) { return classify.Read(fh) })
+		rs, err := readResults(*ecoliPath)
 		if err != nil {
 			return err
 		}
@@ -86,7 +67,7 @@ func monitoringCommand(c *call) error {
 		}
 	}
 	if *toxinsPath != "" {
-		rs, err := readWith(*toxinsPath, func(fh *os.File) ([]toxins.Result, error) { return toxins.Read(fh) })
+		rs, err := readToxins(*toxinsPath)
 		if err != nil {
 			return err
 		}
@@ -95,7 +76,7 @@ func monitoringCommand(c *call) error {
 		}
 	}
 	if *countsPath != "" {
-		cs, err := readWith(*countsPath, func(fh *os.File) ([]bloom.Count, error) { return bloom.Read(fh) })
+		cs, err := readCounts(*countsPath)
 		if err != nil {
 			return err
 		}

@@ -2,7 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"os"
 	"time"
 
 	"github.com/craftbyte-dev/cultchworks/toxins"
@@ -18,18 +17,7 @@ func init() {
 	})
 }
 
-func readToxins(path string) ([]toxins.Result, error) {
-	fh, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer fh.Close()
-	rs, err := toxins.Read(fh)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	return rs, nil
-}
+func readToxins(path string) ([]toxins.Result, error) { return readFile(path, toxins.Read) }
 
 // toxinResult writes a result with its share of the limit.
 func toxinResult(r toxins.Result) string {

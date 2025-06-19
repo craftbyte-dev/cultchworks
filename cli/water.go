@@ -2,7 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"os"
 	"sort"
 	"strings"
 	"time"
@@ -22,18 +21,7 @@ func init() {
 	})
 }
 
-func readSeaLog(path string) ([]sealog.Reading, error) {
-	fh, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer fh.Close()
-	log, err := sealog.Read(fh)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	return log, nil
-}
+func readSeaLog(path string) ([]sealog.Reading, error) { return readFile(path, sealog.Read) }
 
 func water(c *call) error {
 	fs := c.options()

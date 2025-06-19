@@ -2,7 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"os"
 	"strings"
 	"time"
 
@@ -20,18 +19,7 @@ func init() {
 	})
 }
 
-func readRain(path string) ([]closure.Rain, error) {
-	fh, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer fh.Close()
-	log, err := closure.Read(fh)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	return log, nil
-}
+func readRain(path string) ([]closure.Rain, error) { return readFile(path, closure.Read) }
 
 func hoursOption(flag, text string) (time.Duration, error) {
 	h, err := units.Parse(text, units.Duration)

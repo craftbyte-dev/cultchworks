@@ -2,7 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"os"
 
 	"github.com/craftbyte-dev/cultchworks/classify"
 )
@@ -16,18 +15,7 @@ func init() {
 	})
 }
 
-func readResults(path string) ([]classify.Result, error) {
-	fh, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer fh.Close()
-	rs, err := classify.Read(fh)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	return rs, nil
-}
+func readResults(path string) ([]classify.Result, error) { return readFile(path, classify.Read) }
 
 func classifyCommand(c *call) error {
 	fs := c.options()

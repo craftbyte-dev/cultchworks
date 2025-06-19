@@ -2,7 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"os"
 	"time"
 
 	"github.com/craftbyte-dev/cultchworks/shelf"
@@ -20,18 +19,7 @@ func init() {
 	})
 }
 
-func readLogger(path string) ([]shelf.Reading, error) {
-	fh, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer fh.Close()
-	rs, err := shelf.ReadLog(fh)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-	return rs, nil
-}
+func readLogger(path string) ([]shelf.Reading, error) { return readFile(path, shelf.ReadLog) }
 
 func chainCommand(c *call) error {
 	fs := c.options()

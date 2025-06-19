@@ -1,8 +1,6 @@
 package cli
 
 import (
-	"fmt"
-	"os"
 	"time"
 
 	"github.com/craftbyte-dev/cultchworks/svg"
@@ -19,18 +17,7 @@ func init() {
 	})
 }
 
-func readSite(path string) (tide.Site, error) {
-	fh, err := os.Open(path)
-	if err != nil {
-		return tide.Site{}, err
-	}
-	defer fh.Close()
-	s, err := tide.Read(fh)
-	if err != nil {
-		return tide.Site{}, fmt.Errorf("%s: %w", path, err)
-	}
-	return s, nil
-}
+func readSite(path string) (tide.Site, error) { return readFile(path, tide.Read) }
 
 func tideCommand(c *call) error {
 	fs := c.options()

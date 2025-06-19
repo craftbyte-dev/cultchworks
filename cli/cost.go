@@ -2,7 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"os"
 	"strconv"
 	"strings"
 
@@ -19,18 +18,7 @@ func init() {
 	})
 }
 
-func readPrices(path string) (costing.Prices, error) {
-	fh, err := os.Open(path)
-	if err != nil {
-		return costing.Prices{}, err
-	}
-	defer fh.Close()
-	p, err := costing.Read(fh)
-	if err != nil {
-		return costing.Prices{}, fmt.Errorf("%s: %w", path, err)
-	}
-	return p, nil
-}
+func readPrices(path string) (costing.Prices, error) { return readFile(path, costing.Read) }
 
 // money writes an amount with its currency.
 func money(p costing.Prices, v float64) string { return p.Currency + num(v, 2) }
