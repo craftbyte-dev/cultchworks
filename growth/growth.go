@@ -50,10 +50,12 @@ func (y Year) Check() error {
 
 // Day grows a shell of a length, mm, through one day of water at a temperature.
 func Day(s species.Species, mm, c float64) float64 {
-	if mm >= s.LInf {
+	k := s.K * s.Rate(c) / 365
+	// Water it does not grow in leaves the shell as it was, not a hair shorter from the
+	// rounding of the curve.
+	if mm >= s.LInf || !(k > 0) {
 		return mm
 	}
-	k := s.K * s.Rate(c) / 365
 	return s.LInf - (s.LInf-mm)*math.Exp(-k)
 }
 
