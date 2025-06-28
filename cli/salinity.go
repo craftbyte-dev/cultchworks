@@ -38,7 +38,7 @@ func readProbe(path string) ([]probeRow, []float64, error) {
 		return nil, nil, err
 	}
 	defer fh.Close()
-	cr := csv.NewReader(fh)
+	cr := csv.NewReader(withoutBOM(fh))
 	cr.FieldsPerRecord = -1
 	cr.TrimLeadingSpace = true
 	head, err := cr.Read()
