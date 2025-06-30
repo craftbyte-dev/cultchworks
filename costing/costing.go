@@ -88,6 +88,12 @@ type Cost struct {
 // Total is the whole cost.
 func (c Cost) Total() float64 { return c.Seed + c.Gear + c.Grading + c.Depuration }
 
+// Add is the two costs together.
+func (c Cost) Add(o Cost) Cost {
+	return Cost{Seed: c.Seed + o.Seed, Gear: c.Gear + o.Gear, Grading: c.Grading + o.Grading,
+		Depuration: c.Depuration + o.Depuration, BagYears: c.BagYears + o.BagYears}
+}
+
 // ErrNoSeedPrice is given for a lot whose species has no seed price.
 var ErrNoSeedPrice = errors.New("no seed price")
 

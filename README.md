@@ -159,7 +159,7 @@ Longline 1, class A: 127600 alive in 1 lot.
 `lint` checks a record, `trace` writes a movement document for a harvest or every
 harvest from an area for a recall, `inventory` and `plan` count the stock and look a
 year ahead, `cost` prices each lot to date against a farm's own prices, and `report`
-writes all of it as one Markdown page.
+writes all of it as one Markdown page, with what each lot has cost when given `--prices`.
 
 ## The example files
 
@@ -177,7 +177,7 @@ writes all of it as one Markdown page.
 | `examples/tank-log.csv` | a depuration tank's temperature and salinity | `cycle` |
 | `examples/tank-probe.csv` | the same tank's probe, in conductivity | `salinity` |
 | `examples/consignment.csv` | a temperature logger that rode with a harvest | `chain` |
-| `examples/costs.json` | a farm's prices: seed, bags, lease, labour, grading and purifying | `cost` |
+| `examples/costs.json` | a farm's prices: seed, bags, lease, labour, grading and purifying | `cost`, `report` |
 
 ## Output and exit codes
 

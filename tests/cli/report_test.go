@@ -68,3 +68,38 @@ func TestReportRefusals(t *testing.T) {
 		t.Errorf("%s", r.err)
 	}
 }
+
+func TestReportWithCosts(t *testing.T) {
+	r := run("report", record, "--prices", costs, "--on", "2025-01-31")
+	code(t, r, cli.OK)
+	has(t, r, "## Costs\n\n| lot | seed | bags and labour | grading | purifying | total | a dozen |\n",
+		"| B23-05 | £1305.00 | £8075.64 | £577.68 | £1883.00 | £11841.32 | £2.05 |",
+		"| M24-03 | £270.00 | £0.00 | £669.60 | £259.00 | £1198.60 | £0.07 |",
+		"In all £37337.03, of which £22308.56 on 1422.3 bag-years.\n")
+	// The section agrees with the cost command, lot by lot.
+	c := run("cost", record, "--prices", costs, "--on", "2025-01-31", "--format", "csv")
+	code(t, c, cli.OK)
+	for _, line := range strings.Split(strings.TrimSpace(c.out), "\n")[1:] {
+		f := strings.Split(line, ",")
+		if !strings.Contains(r.out, "| "+f[0]+" | "+strings.Join(f[2:], " | ")+" |") {
+			t.Errorf("no row for %s", line)
+		}
+	}
+	if i, j := strings.Index(r.out, "## Worth a look"), strings.Index(r.out, "## Costs"); j < i {
+		t.Error("the costs come before the advice")
+	}
+	if strings.Contains(run("report", record).out, "## Costs") {
+		t.Error("costs with no prices")
+	}
+	has(t, run("report", record, "--prices", costs, "--on", "2023-01-01"), "## Costs\n\nNothing placed yet.\n")
+}
+
+func TestReportCostRefusals(t *testing.T) {
+	code(t, run("report", record, "--prices", "missing.json"), cli.Failed)
+	p := writeSheet(t, `{"currency": "£", "bag_years": 5, "seed_per_thousand": {"pacific": 1}}`)
+	r := run("report", record, "--prices", p, "--on", "2025-01-31")
+	code(t, r, cli.Failed)
+	if !strings.Contains(r.err, p+": ") || !strings.Contains(r.err, "no seed price for native oyster") {
+		t.Errorf("%s", r.err)
+	}
+}

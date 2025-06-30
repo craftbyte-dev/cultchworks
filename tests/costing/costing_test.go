@@ -141,3 +141,16 @@ func TestReadRefuses(t *testing.T) {
 		}
 	}
 }
+
+func TestAdd(t *testing.T) {
+	a := costing.Cost{Seed: 1, Gear: 2, Grading: 3, Depuration: 4, BagYears: 5}
+	b := costing.Cost{Seed: 10, Gear: 20, Grading: 30, Depuration: 40, BagYears: 50}
+	got := a.Add(b)
+	want := costing.Cost{Seed: 11, Gear: 22, Grading: 33, Depuration: 44, BagYears: 55}
+	if got != want || got.Total() != a.Total()+b.Total() {
+		t.Errorf("%+v", got)
+	}
+	if a.Add(costing.Cost{}) != a {
+		t.Error("adding nothing changed the cost")
+	}
+}

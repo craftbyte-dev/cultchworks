@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/craftbyte-dev/cultchworks/costing"
 	"github.com/craftbyte-dev/cultchworks/farm"
 	"github.com/craftbyte-dev/cultchworks/forecast"
 	"github.com/craftbyte-dev/cultchworks/inventory"
@@ -18,8 +19,9 @@ import (
 
 func init() {
 	register("report", command{
-		about:   "write a season report from a farm record in Markdown: stock, harvests, survival, advice and the forecast",
-		usage:   "cultchworks report RECORD.json [--on DATE] [--water T,...x12 | --log TEMPS.csv] [--out FILE] [--units U]",
+		about: "write a season report from a farm record in Markdown: stock, harvests, survival, advice, costs and the forecast",
+		usage: "cultchworks report RECORD.json [--on DATE] [--water T,...x12 | --log TEMPS.csv] [--prices PRICES.json]\n" +
+			"       [--out FILE] [--units U]",
 		example: "cultchworks report examples/saltings.json --log examples/bay3-temps.csv --on 2025-01-31",
 		run:     reportCommand,
 	})
@@ -47,6 +49,7 @@ func reportCommand(c *call) error {
 	onText := fs.String("on", "", "the day the report is to; the record's last day if not given")
 	waterText := fs.String("water", "", "twelve monthly sea temperatures, for the forecast")
 	logPath := fs.String("log", "", "a sea temperature log, for the forecast")
+	pricesPath := fs.String("prices", "", "the farm's prices, for what each lot has cost")
 	out := fs.String("out", "", "write the report to a file instead of here")
 	u := unitsFlag(fs)
 	words, err := c.parse(fs)
@@ -71,11 +74,24 @@ func reportCommand(c *call) error {
 	if err != nil {
 		return err
 	}
+	var prices *costing.Prices
+	if *pricesPath != "" {
+		p, err := readPrices(*pricesPath)
+		if err != nil {
+			return err
+		}
+		prices = &p
+	}
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "# %s\n\nThe farm on %s.\n\n", rec.Name, on.Format(dateLayout))
 	reportStock(&b, rec, on, us)
 	reportHarvests(&b, rec, on, us)
 	reportAdvice(&b, rec, on)
+	if prices != nil {
+		if err := reportCosts(&b, rec, on, *prices); err != nil {
+			return fmt.Errorf("%s: %w", *pricesPath, err)
+		}
+	}
 	if *waterText != "" || *logPath != "" {
 		w, source, err := waterFor(*waterText, *logPath)
 		if err != nil {
@@ -188,4 +204,29 @@ func reportAdvice(b *bytes.Buffer, rec farm.Farm, on time.Time) {
 		fmt.Fprintf(b, "- %s\n", p)
 	}
 	fmt.Fprintln(b)
+}
+
+func reportCosts(b *bytes.Buffer, rec farm.Farm, on time.Time, p costing.Prices) error {
+	lines, total, err := costLots(rec, p, on)
+	if err != nil {
+		return err
+	}
+	fmt.Fprint(b, "## Costs\n\n")
+	if len(lines) == 0 {
+		fmt.Fprint(b, "Nothing placed yet.\n\n")
+		return nil
+	}
+	var rows [][]string
+	for _, x := range lines {
+		dozen := "none left"
+		if x.dozen > 0 {
+			dozen = money(p, x.dozen)
+		}
+		rows = append(rows, []string{x.lot.ID, money(p, x.cost.Seed), money(p, x.cost.Gear), money(p, x.cost.Grading),
+			money(p, x.cost.Depuration), money(p, x.cost.Total()), dozen})
+	}
+	mdTable(b, []string{"lot", "seed", "bags and labour", "grading", "purifying", "total", "a dozen"}, rows)
+	fmt.Fprintf(b, "In all %s, of which %s on %s bag-years.\n\n", money(p, total.Total()), money(p, total.Gear),
+		num(total.BagYears, 1))
+	return nil
 }

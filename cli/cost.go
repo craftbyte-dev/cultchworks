@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/craftbyte-dev/cultchworks/costing"
 	"github.com/craftbyte-dev/cultchworks/farm"
@@ -19,6 +20,31 @@ func init() {
 }
 
 func readPrices(path string) (costing.Prices, error) { return readFile(path, costing.Read) }
+
+// costLine is what one lot has cost.
+type costLine struct {
+	lot   farm.Lot
+	cost  costing.Cost
+	dozen float64
+}
+
+// costLots prices every lot placed by a day, and the lots together.
+func costLots(rec farm.Farm, prices costing.Prices, on time.Time) ([]costLine, costing.Cost, error) {
+	var lines []costLine
+	var total costing.Cost
+	for _, l := range rec.Lots {
+		if l.PlacedOn().After(on) {
+			continue
+		}
+		cost, err := costing.For(prices, l, on)
+		if err != nil {
+			return nil, total, err
+		}
+		lines = append(lines, costLine{l, cost, costing.PerDozen(cost, l.On(on))})
+		total = total.Add(cost)
+	}
+	return lines, total, nil
+}
 
 // money writes an amount with its currency.
 func money(p costing.Prices, v float64) string { return p.Currency + num(v, 2) }
@@ -57,33 +83,14 @@ func costCommand(c *call) error {
 	if err != nil {
 		return err
 	}
-	type line struct {
-		lot   farm.Lot
-		cost  costing.Cost
-		state farm.State
-		dozen float64
+	lines, total, err := costLots(rec, prices, on)
+	if err != nil {
+		return fmt.Errorf("%s: %w", *pricesPath, err)
 	}
-	var lines []line
-	var total costing.Cost
 	var findings []string
-	for _, l := range rec.Lots {
-		if l.PlacedOn().After(on) {
-			continue
-		}
-		cost, err := costing.For(prices, l, on)
-		if err != nil {
-			return fmt.Errorf("%s: %w", *pricesPath, err)
-		}
-		s := l.On(on)
-		x := line{l, cost, s, costing.PerDozen(cost, s)}
-		lines = append(lines, x)
-		total.Seed += cost.Seed
-		total.Gear += cost.Gear
-		total.Grading += cost.Grading
-		total.Depuration += cost.Depuration
-		total.BagYears += cost.BagYears
+	for _, x := range lines {
 		if sale > 0 && x.dozen > sale {
-			findings = append(findings, fmt.Sprintf("%s has cost %s a dozen, over the %s it sells at", l.ID,
+			findings = append(findings, fmt.Sprintf("%s has cost %s a dozen, over the %s it sells at", x.lot.ID,
 				money(prices, x.dozen), money(prices, sale)))
 		}
 	}
