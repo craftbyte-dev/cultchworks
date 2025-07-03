@@ -72,11 +72,34 @@ func TestMonitoringAnAreaNeverSampled(t *testing.T) {
 	if len(doc.Areas) != 2 || doc.Areas[1]["area"] != "Pool" || doc.Areas[1]["missing"] != 3.0 || doc.Areas[0]["missing"] != 0.0 {
 		t.Errorf("%v", doc.Areas)
 	}
-	if len(doc.Findings) != 3 || doc.Findings[0] != "no sample from Pool for E. coli in the month from 2024-01-01 to 2024-01-31" {
+	// An area never sampled is one finding, not one for each period.
+	if len(doc.Findings) != 1 || doc.Findings[0] != "no sample from Pool for E. coli in any period" {
 		t.Errorf("%v", doc.Findings)
 	}
 	if len(doc.Checked) != 1 || doc.Checked[0] != "E. coli from 2024-01-01 up to 2024-04-01" {
 		t.Errorf("%v", doc.Checked)
+	}
+}
+
+// Two areas that went without different tests in one month are two findings: neither is
+// said to have gone without a test it had.
+func TestMonitoringNamesOnlyWhatWasMissed(t *testing.T) {
+	ecoli := writeSheet(t, "date,area,ecoli\n2024-02-10,North,20\n2024-03-10,North,20\n2024-03-10,South,20\n")
+	toxins := writeSheet(t, "date,area,toxin,result\n2024-03-11,North,PSP,<LOD\n2024-03-11,South,PSP,<LOD\n")
+	r := run("monitoring", "--ecoli", ecoli, "--toxins", toxins, "--from", "2024-02-01", "--to", "2024-04-01")
+	code(t, r, cli.Findings)
+	has(t, r, "Check: no sample from North for biotoxins in the month from 2024-02-01 to 2024-02-29.\n",
+		"Check: no sample from South for E. coli and biotoxins in the month from 2024-02-01 to 2024-02-29.\n")
+	if n := strings.Count(r.out, "Check:"); n != 2 {
+		t.Errorf("%d findings\n%s", n, r.out)
+	}
+	// Areas that went without the same tests still share a line.
+	ecoli = writeSheet(t, "date,area,ecoli\n2024-02-10,North,20\n2024-02-10,South,20\n2024-03-10,North,20\n2024-03-10,South,20\n")
+	r = run("monitoring", "--ecoli", ecoli, "--toxins", toxins, "--from", "2024-02-01", "--to", "2024-04-01")
+	code(t, r, cli.Findings)
+	has(t, r, "Check: no sample from North and South for biotoxins in the month from 2024-02-01 to 2024-02-29.\n")
+	if n := strings.Count(r.out, "Check:"); n != 1 {
+		t.Errorf("%d findings\n%s", n, r.out)
 	}
 }
 

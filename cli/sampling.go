@@ -167,37 +167,43 @@ func samplingCommand(c *call) error {
 // missed gathers the misses in each period into one finding, naming the areas and tests
 // left without a sample after the lead given.
 func missed(misses []sampling.Miss, lead string) []string {
+	// First the tests each area went without in each period, then the areas that went
+	// without the same tests in the same period share a line: a line never names an area
+	// with a test it did have.
 	type gap struct {
-		from, to     time.Time
-		every        sampling.Every
+		period       sampling.Period
 		areas, tests []string
 	}
-	var gaps []*gap
-	find := func(m sampling.Miss) *gap {
-		for _, g := range gaps {
-			if g.from.Equal(m.Period.From) && g.to.Equal(m.Period.To) {
-				return g
-			}
-		}
-		g := &gap{from: m.Period.From, to: m.Period.To, every: m.Period.Every}
-		gaps = append(gaps, g)
-		return g
-	}
-	add := func(list []string, x string) []string {
-		if slices.Contains(list, x) {
-			return list
-		}
-		return append(list, x)
-	}
+	var each []*gap
+	byArea := map[string]*gap{}
 	for _, m := range misses {
-		g := find(m)
-		g.areas, g.tests = add(g.areas, m.Area), add(g.tests, m.Test)
+		k := m.Area + "\x00" + m.Period.From.Format(dateLayout) + m.Period.To.Format(dateLayout)
+		g := byArea[k]
+		if g == nil {
+			g = &gap{period: m.Period, areas: []string{m.Area}}
+			byArea[k] = g
+			each = append(each, g)
+		}
+		if !slices.Contains(g.tests, m.Test) {
+			g.tests = append(g.tests, m.Test)
+		}
+	}
+	var lines []*gap
+	byTests := map[string]*gap{}
+	for _, g := range each {
+		k := strings.Join(g.tests, "\x00") + "\x00" + g.period.From.Format(dateLayout) + g.period.To.Format(dateLayout)
+		if l := byTests[k]; l != nil {
+			l.areas = append(l.areas, g.areas...)
+			continue
+		}
+		byTests[k] = g
+		lines = append(lines, g)
 	}
 	nouns := map[sampling.Every]string{sampling.Weekly: "week", sampling.Fortnightly: "fortnight", sampling.Monthly: "month"}
-	out := make([]string, len(gaps))
-	for i, g := range gaps {
+	out := make([]string, len(lines))
+	for i, g := range lines {
 		out[i] = fmt.Sprintf("%s %s for %s in the %s from %s to %s", lead, joinWords(g.areas), joinWords(g.tests),
-			nouns[g.every], g.from.Format(dateLayout), g.to.AddDate(0, 0, -1).Format(dateLayout))
+			nouns[g.period.Every], g.period.From.Format(dateLayout), g.period.To.AddDate(0, 0, -1).Format(dateLayout))
 	}
 	return out
 }

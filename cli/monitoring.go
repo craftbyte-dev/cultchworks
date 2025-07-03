@@ -39,53 +39,11 @@ func monitoringCommand(c *call) error {
 	if *ecoliPath == "" && *toxinsPath == "" && *countsPath == "" {
 		return usagef("give at least one of --ecoli, --toxins and --counts")
 	}
-	taken := map[string]sampling.Taken{}
-	first, last := map[string]time.Time{}, map[string]time.Time{}
-	var seen []string
-	note := func(test, area string, day time.Time) {
-		if taken[test] == nil {
-			taken[test] = sampling.Taken{}
-		}
-		if _, ok := taken[test][area]; !ok && !slices.Contains(seen, area) {
-			seen = append(seen, area)
-		}
-		taken[test][area] = append(taken[test][area], day)
-		if f, ok := first[test]; !ok || day.Before(f) {
-			first[test] = day
-		}
-		if day.After(last[test]) {
-			last[test] = day
-		}
-	}
-	if *ecoliPath != "" {
-		rs, err := readResults(*ecoliPath)
-		if err != nil {
-			return err
-		}
-		for _, r := range rs {
-			note(sampling.EColi, r.Area, r.Day)
-		}
-	}
-	if *toxinsPath != "" {
-		rs, err := readToxins(*toxinsPath)
-		if err != nil {
-			return err
-		}
-		for _, r := range rs {
-			note(sampling.Biotoxins, r.Area, r.Day)
-		}
-	}
-	if *countsPath != "" {
-		cs, err := readCounts(*countsPath)
-		if err != nil {
-			return err
-		}
-		for _, x := range cs {
-			note(sampling.Phytoplankton, x.Area, x.Day)
-		}
+	got, err := readSamples(*ecoliPath, *toxinsPath, *countsPath)
+	if err != nil {
+		return err
 	}
 	var from, to time.Time
-	var err error
 	if *fromText != "" {
 		if from, err = date("from", *fromText); err != nil {
 			return err
@@ -104,54 +62,27 @@ func monitoringCommand(c *call) error {
 	span := func(test string) (time.Time, time.Time) {
 		a, b := from, to
 		if b.IsZero() {
-			b = last[test].AddDate(0, 0, 1)
+			b = got.last[test].AddDate(0, 0, 1)
 		}
 		if a.IsZero() {
-			a = first[test]
+			a = got.first[test]
 			if back := b.AddDate(-3, 0, 0); a.Before(back) {
 				a = back
 			}
 		}
 		return a, b
 	}
-	areas := seen
+	areas := got.areas
 	if *areasText != "" {
 		if areas, err = areaNames(*areasText); err != nil {
 			return err
 		}
 	}
-	var misses []sampling.Miss
-	type row struct {
-		area, test       string
-		periods, missing int
+	rows, misses, spans, err := got.check(areas, span)
+	if err != nil {
+		return err
 	}
-	var rows []row
-	var spans []string
-	for _, r := range sampling.Rules {
-		if taken[r.Test] == nil {
-			continue
-		}
-		a, b := span(r.Test)
-		if !b.After(a) {
-			return usagef("--from and --to leave no days of %s to check", r.Test)
-		}
-		if b.Sub(a).Hours()/24 > sampling.MaxDays {
-			return usagef("--from: check at most %d days of %s", sampling.MaxDays, r.Test)
-		}
-		periods := len(r.Whole(a, b))
-		spans = append(spans, fmt.Sprintf("%s from %s up to %s", r.Test, a.Format(dateLayout), b.Format(dateLayout)))
-		if periods == 0 {
-			continue
-		}
-		for _, area := range areas {
-			m := sampling.Missing(r, area, a, b, taken[r.Test][area])
-			misses = append(misses, m...)
-			rows = append(rows, row{area, r.Test, periods, len(m)})
-		}
-	}
-	sort.SliceStable(rows, func(i, j int) bool { return slices.Index(areas, rows[i].area) < slices.Index(areas, rows[j].area) })
-	sort.SliceStable(misses, func(i, j int) bool { return misses[i].Period.From.Before(misses[j].Period.From) })
-	findings := missed(misses, "no sample from")
+	findings := sampleFindings(rows, misses)
 	if f.json() {
 		out := []map[string]any{}
 		for _, r := range rows {
@@ -183,4 +114,120 @@ func areaNames(text string) ([]string, error) {
 		out = append(out, a)
 	}
 	return out, nil
+}
+
+// samples are the days each test was taken in each area.
+type samples struct {
+	taken       map[string]sampling.Taken
+	first, last map[string]time.Time
+	// areas are the areas sampled, in the order the files name them.
+	areas []string
+}
+
+// readSamples reads the results files given; an empty path is a test not read.
+func readSamples(ecoliPath, toxinsPath, countsPath string) (samples, error) {
+	s := samples{taken: map[string]sampling.Taken{}, first: map[string]time.Time{}, last: map[string]time.Time{}}
+	note := func(test, area string, day time.Time) {
+		if s.taken[test] == nil {
+			s.taken[test] = sampling.Taken{}
+		}
+		if _, ok := s.taken[test][area]; !ok && !slices.Contains(s.areas, area) {
+			s.areas = append(s.areas, area)
+		}
+		s.taken[test][area] = append(s.taken[test][area], day)
+		if f, ok := s.first[test]; !ok || day.Before(f) {
+			s.first[test] = day
+		}
+		if day.After(s.last[test]) {
+			s.last[test] = day
+		}
+	}
+	if ecoliPath != "" {
+		rs, err := readResults(ecoliPath)
+		if err != nil {
+			return s, err
+		}
+		for _, r := range rs {
+			note(sampling.EColi, r.Area, r.Day)
+		}
+	}
+	if toxinsPath != "" {
+		rs, err := readToxins(toxinsPath)
+		if err != nil {
+			return s, err
+		}
+		for _, r := range rs {
+			note(sampling.Biotoxins, r.Area, r.Day)
+		}
+	}
+	if countsPath != "" {
+		cs, err := readCounts(countsPath)
+		if err != nil {
+			return s, err
+		}
+		for _, x := range cs {
+			note(sampling.Phytoplankton, x.Area, x.Day)
+		}
+	}
+	return s, nil
+}
+
+// sampleRow is how one test went in one area.
+type sampleRow struct {
+	area, test       string
+	periods, missing int
+}
+
+// check finds every whole period of the plan an area went without each test read, over
+// the days span gives the test.
+func (s samples) check(areas []string, span func(test string) (time.Time, time.Time)) ([]sampleRow, []sampling.Miss, []string, error) {
+	var rows []sampleRow
+	var misses []sampling.Miss
+	var spans []string
+	for _, r := range sampling.Rules {
+		if s.taken[r.Test] == nil {
+			continue
+		}
+		a, b := span(r.Test)
+		if !b.After(a) {
+			return nil, nil, nil, usagef("--from and --to leave no days of %s to check", r.Test)
+		}
+		if b.Sub(a).Hours()/24 > sampling.MaxDays {
+			return nil, nil, nil, usagef("--from: check at most %d days of %s", sampling.MaxDays, r.Test)
+		}
+		periods := len(r.Whole(a, b))
+		spans = append(spans, fmt.Sprintf("%s from %s up to %s", r.Test, a.Format(dateLayout), b.Format(dateLayout)))
+		if periods == 0 {
+			continue
+		}
+		for _, area := range areas {
+			m := sampling.Missing(r, area, a, b, s.taken[r.Test][area])
+			misses = append(misses, m...)
+			rows = append(rows, sampleRow{area, r.Test, periods, len(m)})
+		}
+	}
+	sort.SliceStable(rows, func(i, j int) bool { return slices.Index(areas, rows[i].area) < slices.Index(areas, rows[j].area) })
+	sort.SliceStable(misses, func(i, j int) bool { return misses[i].Period.From.Before(misses[j].Period.From) })
+	return rows, misses, spans, nil
+}
+
+// sampleFindings says what was not sampled: an area that went without a test in every
+// period in one line, then each period an area went without one.
+func sampleFindings(rows []sampleRow, misses []sampling.Miss) []string {
+	never := map[string][]string{}
+	var areas []string
+	for _, r := range rows {
+		if r.periods > 0 && r.missing == r.periods {
+			if never[r.area] == nil {
+				areas = append(areas, r.area)
+			}
+			never[r.area] = append(never[r.area], r.test)
+		}
+	}
+	var out []string
+	for _, a := range areas {
+		out = append(out, fmt.Sprintf("no sample from %s for %s in any period", a, joinWords(never[a])))
+	}
+	rest := slices.DeleteFunc(slices.Clone(misses), func(m sampling.Miss) bool { return slices.Contains(never[m.Area], m.Test) })
+	return append(out, missed(rest, "no sample from")...)
 }
