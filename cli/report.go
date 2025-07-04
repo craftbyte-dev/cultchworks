@@ -19,9 +19,9 @@ import (
 
 func init() {
 	register("report", command{
-		about: "write a season report from a farm record in Markdown: stock, harvests, survival, advice, costs and the forecast",
+		about: "write a season report from a farm record in Markdown: stock, harvests, survival, advice, costs, sampling and the forecast",
 		usage: "cultchworks report RECORD.json [--on DATE] [--water T,...x12 | --log TEMPS.csv] [--prices PRICES.json]\n" +
-			"       [--out FILE] [--units U]",
+			"       [--ecoli RESULTS.csv] [--toxins RESULTS.csv] [--counts COUNTS.csv] [--out FILE] [--units U]",
 		example: "cultchworks report examples/saltings.json --log examples/bay3-temps.csv --on 2025-01-31",
 		run:     reportCommand,
 	})
@@ -50,6 +50,9 @@ func reportCommand(c *call) error {
 	waterText := fs.String("water", "", "twelve monthly sea temperatures, for the forecast")
 	logPath := fs.String("log", "", "a sea temperature log, for the forecast")
 	pricesPath := fs.String("prices", "", "the farm's prices, for what each lot has cost")
+	ecoliPath := fs.String("ecoli", "", "the E. coli results, to check the year's sampling")
+	toxinsPath := fs.String("toxins", "", "the biotoxin results, to check the year's sampling")
+	countsPath := fs.String("counts", "", "the harmful algae counts, to check the year's sampling")
 	out := fs.String("out", "", "write the report to a file instead of here")
 	u := unitsFlag(fs)
 	words, err := c.parse(fs)
@@ -82,6 +85,10 @@ func reportCommand(c *call) error {
 		}
 		prices = &p
 	}
+	got, err := readSamples(*ecoliPath, *toxinsPath, *countsPath)
+	if err != nil {
+		return err
+	}
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "# %s\n\nThe farm on %s.\n\n", rec.Name, on.Format(dateLayout))
 	reportStock(&b, rec, on, us)
@@ -90,6 +97,11 @@ func reportCommand(c *call) error {
 	if prices != nil {
 		if err := reportCosts(&b, rec, on, *prices); err != nil {
 			return fmt.Errorf("%s: %w", *pricesPath, err)
+		}
+	}
+	if len(got.taken) > 0 {
+		if err := reportSampling(&b, rec, on, got); err != nil {
+			return err
 		}
 	}
 	if *waterText != "" || *logPath != "" {
@@ -228,5 +240,38 @@ func reportCosts(b *bytes.Buffer, rec farm.Farm, on time.Time, p costing.Prices)
 	mdTable(b, []string{"lot", "seed", "bags and labour", "grading", "purifying", "total", "a dozen"}, rows)
 	fmt.Fprintf(b, "In all %s, of which %s on %s bag-years.\n\n", money(p, total.Total()), money(p, total.Gear),
 		num(total.BagYears, 1))
+	return nil
+}
+
+// reportSampling checks the year up to the report's day against the monitoring plan, for
+// every area of the farm.
+func reportSampling(b *bytes.Buffer, rec farm.Farm, on time.Time, got samples) error {
+	fmt.Fprint(b, "## Sampling\n\n")
+	areas := make([]string, len(rec.Areas))
+	for i, a := range rec.Areas {
+		areas[i] = a.Name
+	}
+	end := on.AddDate(0, 0, 1)
+	rows, misses, spans, err := got.check(areas, func(string) (time.Time, time.Time) { return end.AddDate(-1, 0, 0), end })
+	if err != nil {
+		// A year has whole periods of every test, and is never too long to check.
+		return err
+	}
+	fmt.Fprintf(b, "Checked %s.\n\n", joinWords(spans))
+	var cells [][]string
+	for _, r := range rows {
+		cells = append(cells, []string{r.area, r.test, num(float64(r.periods), 0),
+			pct(float64(r.periods-r.missing)/float64(r.periods), 0), num(float64(r.missing), 0)})
+	}
+	mdTable(b, []string{"area", "test", "periods", "sampled", "missing"}, cells)
+	findings := sampleFindings(rows, misses)
+	if len(findings) == 0 {
+		fmt.Fprint(b, "Every period sampled.\n\n")
+		return nil
+	}
+	for _, x := range findings {
+		fmt.Fprintf(b, "- %s\n", capital(x)+".")
+	}
+	fmt.Fprintln(b)
 	return nil
 }

@@ -159,7 +159,8 @@ Longline 1, class A: 127600 alive in 1 lot.
 `lint` checks a record, `trace` writes a movement document for a harvest or every
 harvest from an area for a recall, `inventory` and `plan` count the stock and look a
 year ahead, `cost` prices each lot to date against a farm's own prices, and `report`
-writes all of it as one Markdown page, with what each lot has cost when given `--prices`.
+writes all of it as one Markdown page, with what each lot has cost when given `--prices`
+and the year's sampling against the plan when given the results.
 
 ## The example files
 
@@ -170,10 +171,10 @@ writes all of it as one Markdown page, with what each lot has cost when given `-
 | `examples/creek-temps.csv` | the creek's temperatures every two hours in 2024, in Fahrenheit | `water`, `compare` |
 | `examples/bay3-tide.json` | a tide site's harmonic constituents | `tide`, `windows`, `crew` |
 | `examples/b24-07-grading.csv` | a grading sheet for one batch | `grade` |
-| `examples/ecoli-results.csv` | three areas' E. coli results since July 2021 | `classify` |
+| `examples/ecoli-results.csv` | three areas' E. coli results since July 2021 | `classify`, `monitoring`, `report` |
 | `examples/creek-rain.csv` | two months of hourly rain for a closure rule | `closure`, `trace` |
-| `examples/toxin-results.csv` | biotoxin results by area | `toxins`, `bloom`, `trace` |
-| `examples/phyto-counts.csv` | harmful algae counts by area | `bloom` |
+| `examples/toxin-results.csv` | biotoxin results by area | `toxins`, `bloom`, `trace`, `monitoring`, `report` |
+| `examples/phyto-counts.csv` | harmful algae counts by area | `bloom`, `monitoring`, `report` |
 | `examples/tank-log.csv` | a depuration tank's temperature and salinity | `cycle` |
 | `examples/tank-probe.csv` | the same tank's probe, in conductivity | `salinity` |
 | `examples/consignment.csv` | a temperature logger that rode with a harvest | `chain` |

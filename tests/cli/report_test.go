@@ -1,10 +1,12 @@
 package cli_test
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/craftbyte-dev/cultchworks/cli"
 )
@@ -102,4 +104,55 @@ func TestReportCostRefusals(t *testing.T) {
 	if !strings.Contains(r.err, p+": ") || !strings.Contains(r.err, "no seed price for native oyster") {
 		t.Errorf("%s", r.err)
 	}
+}
+
+func TestReportWithSampling(t *testing.T) {
+	r := run("report", record, "--on", "2025-01-31", "--prices", costs, "--log", seaLog,
+		"--ecoli", ecoliResults, "--toxins", toxinResults, "--counts", phytoCounts)
+	code(t, r, cli.OK)
+	has(t, r, "## Sampling\n\nChecked E. coli from 2024-02-01 up to 2025-02-01, biotoxins from 2024-02-01 up to 2025-02-01 "+
+		"and phytoplankton from 2024-02-01 up to 2025-02-01.\n",
+		"| Bay 3 | E. coli | 12 | 100% | 0 |", "| Creek | phytoplankton | 41 | 93% | 3 |",
+		"| Longline 1 | biotoxins | 36 | 0% | 36 |",
+		"- No sample from Longline 1 for E. coli, biotoxins and phytoplankton in any period.\n"+
+			"- No sample from Bay 3, Creek and Outfall for biotoxins in the month from 2024-02-01 to 2024-02-29.\n",
+		"- No sample from Creek for phytoplankton in the fortnight from 2024-12-30 to 2025-01-12.\n")
+	if n := strings.Count(r.out, "\n- No sample"); n != 5 {
+		t.Errorf("%d gaps", n)
+	}
+	last := -1
+	for _, h := range []string{"## Worth a look", "## Costs", "## Sampling", "## The year ahead"} {
+		i := strings.Index(r.out, h)
+		if i < last {
+			t.Errorf("%s is out of order", h)
+		}
+		last = i
+	}
+	if strings.Contains(run("report", record, "--on", "2025-01-31").out, "## Sampling") {
+		t.Error("sampling with no results")
+	}
+}
+
+func TestReportSamplingOnlyWhatIsGiven(t *testing.T) {
+	r := run("report", record, "--on", "2021-06-01", "--ecoli", ecoliResults, "--toxins", toxinResults)
+	code(t, r, cli.OK)
+	has(t, r, "Checked E. coli from 2020-06-02 up to 2021-06-02 and biotoxins from 2020-06-02 up to 2021-06-02.\n",
+		"- No sample from Bay 3, Creek, Outfall and Longline 1 for E. coli and biotoxins in any period.\n\n")
+	if strings.Contains(r.out, "phytoplankton") {
+		t.Error("algae checked with no counts")
+	}
+	// Every period of a test sampled in every area.
+	sheet := "date,area,ecoli\n"
+	for m := 2; m <= 13; m++ {
+		for _, a := range []string{"Bay 3", "Creek", "Outfall", "Longline 1"} {
+			sheet += fmt.Sprintf("%s,%s,20\n", time.Date(2023, time.Month(m), 10, 0, 0, 0, 0, time.UTC).Format("2006-01-02"), a)
+		}
+	}
+	r = run("report", record, "--on", "2024-01-31", "--ecoli", writeSheet(t, sheet))
+	has(t, r, "| Longline 1 | E. coli | 12 | 100% | 0 |", "Every period sampled.\n")
+	// One month short in one area.
+	r = run("report", record, "--on", "2024-01-31", "--ecoli", writeSheet(t, strings.Replace(sheet, "2023-07-10,Creek,20\n", "", 1)))
+	has(t, r, "| Creek | E. coli | 12 | 92% | 1 |", "- No sample from Creek for E. coli in the month from 2023-07-01 to 2023-07-31.\n")
+	code(t, run("report", record, "--ecoli", "missing.csv"), cli.Failed)
+	code(t, run("report", record, "--counts", writeSheet(t, "date,area\n")), cli.Failed)
 }

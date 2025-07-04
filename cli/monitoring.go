@@ -224,9 +224,20 @@ func sampleFindings(rows []sampleRow, misses []sampling.Miss) []string {
 			never[r.area] = append(never[r.area], r.test)
 		}
 	}
+	// Areas that never had the same tests share a line.
 	var out []string
-	for _, a := range areas {
-		out = append(out, fmt.Sprintf("no sample from %s for %s in any period", a, joinWords(never[a])))
+	for i, a := range areas {
+		if a == "" {
+			continue
+		}
+		same := []string{a}
+		for j := i + 1; j < len(areas); j++ {
+			if areas[j] != "" && slices.Equal(never[areas[j]], never[a]) {
+				same = append(same, areas[j])
+				areas[j] = ""
+			}
+		}
+		out = append(out, fmt.Sprintf("no sample from %s for %s in any period", joinWords(same), joinWords(never[a])))
 	}
 	rest := slices.DeleteFunc(slices.Clone(misses), func(m sampling.Miss) bool { return slices.Contains(never[m.Area], m.Test) })
 	return append(out, missed(rest, "no sample from")...)
