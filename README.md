@@ -119,7 +119,8 @@ Spawning water 2024-07-24 to 2024-09-07 (46 days).
 ## Food safety and monitoring
 
 `classify`, `closure`, `toxins` and `bloom` read the results the food authorities act
-on. `sampling` plans the E. coli, biotoxin and algae samples each area needs on working
+on; `classify --since` classes each area at every month's end and finds each time a class
+fell. `sampling` plans the E. coli, biotoxin and algae samples each area needs on working
 days with a low tide, and `monitoring` checks the samples taken against that plan, so a
 week an area went without is found before an inspector finds it.
 

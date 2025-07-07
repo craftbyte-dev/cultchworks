@@ -95,3 +95,87 @@ func TestTheExampleResults(t *testing.T) {
 		t.Errorf("%v", got)
 	}
 }
+
+func TestMonthEnds(t *testing.T) {
+	got := classify.MonthEnds(day("2024-01-15"), day("2024-03-10"))
+	want := []string{"2024-01-31", "2024-02-29", "2024-03-10"}
+	if len(got) != len(want) {
+		t.Fatalf("%v", got)
+	}
+	for i, d := range got {
+		if d.Format("2006-01-02") != want[i] {
+			t.Errorf("%d: %s, not %s", i, d.Format("2006-01-02"), want[i])
+		}
+	}
+	// A day that is a month end is not given twice, and a span inside a month is the one day.
+	if got := classify.MonthEnds(day("2024-01-01"), day("2024-02-29")); len(got) != 2 || !got[1].Equal(day("2024-02-29")) {
+		t.Errorf("%v", got)
+	}
+	if got := classify.MonthEnds(day("2024-02-03"), day("2024-02-10")); len(got) != 1 || !got[0].Equal(day("2024-02-10")) {
+		t.Errorf("%v", got)
+	}
+	if n := len(classify.MonthEnds(day("1900-01-01"), day("2025-01-01"))); n != classify.MaxMonths+1 {
+		t.Errorf("%d month ends", n)
+	}
+}
+
+func TestHistory(t *testing.T) {
+	r := func(d, area string, v float64) classify.Result {
+		return classify.Result{Day: day(d), Area: area, EColi: v}
+	}
+	// x is clean, then one bad result makes it C for a year; y has a result in March only.
+	all := []classify.Result{r("2023-12-01", "x", 100), r("2024-01-20", "x", 100), r("2024-02-10", "x", 9000),
+		r("2024-03-15", "y", 100)}
+	got := classify.History(all, day("2024-01-01"), day("2024-04-15"), 1)
+	type spell struct{ area, class, before, from, to string }
+	want := []spell{{"x", "A", "", "2024-01-31", "2024-01-31"}, {"x", "C", "A", "2024-02-29", "2024-04-15"},
+		{"y", "A", "", "2024-03-31", "2024-04-15"}}
+	if len(got) != len(want) {
+		t.Fatalf("%+v", got)
+	}
+	for i, s := range got {
+		w := want[i]
+		if s.Area != w.area || s.Class.Name != w.class || s.Before.Name != w.before ||
+			s.From.Format("2006-01-02") != w.from || s.To.Format("2006-01-02") != w.to {
+			t.Errorf("%d: %+v, not %+v", i, s, w)
+		}
+	}
+	if got[1].Months != 3 {
+		t.Errorf("%d months", got[1].Months)
+	}
+	// A month end with no result in the window breaks a spell: it starts again without
+	// a class before.
+	all = []classify.Result{r("2024-01-10", "x", 100), r("2024-04-10", "x", 100)}
+	got = classify.History(all, day("2024-01-01"), day("2024-04-30"), 0)
+	if len(got) != 0 {
+		t.Errorf("%+v", got)
+	}
+	got = classify.History(all, day("2024-01-01"), day("2024-04-30"), 1)
+	if len(got) != 1 || got[0].Months != 4 {
+		t.Errorf("%+v", got)
+	}
+}
+
+func TestAGapBreaksASpell(t *testing.T) {
+	// One year's window: the January result has left it by the end of February 2025,
+	// and the March result comes back in.
+	all := []classify.Result{{Day: day("2024-01-10"), Area: "x", EColi: 100}, {Day: day("2025-03-10"), Area: "x", EColi: 100}}
+	got := classify.History(all, day("2024-12-01"), day("2025-03-31"), 1)
+	if len(got) != 2 || got[0].To.Format("2006-01-02") != "2024-12-31" || got[1].From.Format("2006-01-02") != "2025-03-31" ||
+		got[1].Before.Name != "" {
+		t.Errorf("%+v", got)
+	}
+}
+
+func TestWorse(t *testing.T) {
+	a, b, c := classify.Classes[0], classify.Classes[1], classify.Classes[2]
+	for _, x := range []struct {
+		c, than classify.Class
+		want    bool
+	}{{b, a, true}, {a, b, false}, {c, b, true}, {classify.Prohibited, c, true}, {c, classify.Prohibited, false},
+		{b, b, false}} {
+		if classify.Worse(x.c, x.than) != x.want {
+			t.Errorf("%s worse than %s", x.c.Name, x.than.Name)
+		}
+	}
+}

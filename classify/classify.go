@@ -178,3 +178,74 @@ func Window(all []Result, on time.Time, years int) []Area {
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
 }
+
+// MaxMonths is the most month ends a history classes on.
+const MaxMonths = 240
+
+// Spell is a stretch of month ends an area was classed the same at each.
+type Spell struct {
+	Area  string
+	Class Class
+	// Before is the class the area held at the day before the spell began; it has no name
+	// if the area held none, or the spell begins the history.
+	Before Class
+	// From and To are the first and last days of the spell.
+	From, To time.Time
+	Months   int
+}
+
+// MonthEnds are the last day of every month from one day's month that falls before
+// another day, then that day.
+func MonthEnds(from, to time.Time) []time.Time {
+	var out []time.Time
+	for m := time.Date(from.Year(), from.Month(), 1, 0, 0, 0, 0, time.UTC); len(out) < MaxMonths; m = m.AddDate(0, 1, 0) {
+		end := m.AddDate(0, 1, -1)
+		if !end.Before(to) {
+			break
+		}
+		out = append(out, end)
+	}
+	return append(out, to)
+}
+
+// History classes each area at every month end from one day to another on the years of
+// results before it, and gathers the month ends an area kept its class into spells. A
+// month end with no result for an area in its window breaks the area's spell. The spells
+// come by area, then by day.
+func History(all []Result, from, to time.Time, years int) []Spell {
+	var out []Spell
+	last := map[string]int{}
+	ends := MonthEnds(from, to)
+	for i, end := range ends {
+		for _, a := range Window(all, end, years) {
+			j, ok := last[a.Name]
+			held := ok && i > 0 && out[j].To.Equal(ends[i-1])
+			if held && out[j].Class.Name == a.Class.Name {
+				out[j].To = end
+				out[j].Months++
+				continue
+			}
+			s := Spell{Area: a.Name, Class: a.Class, From: end, To: end, Months: 1}
+			if held {
+				s.Before = out[j].Class
+			}
+			last[a.Name] = len(out)
+			out = append(out, s)
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Area < out[j].Area })
+	return out
+}
+
+// Worse says whether one class is dirtier than another: A is the cleanest and a
+// prohibited area the dirtiest.
+func Worse(c, than Class) bool { return rank(c) > rank(than) }
+
+func rank(c Class) int {
+	for i, k := range Classes {
+		if k.Name == c.Name {
+			return i
+		}
+	}
+	return len(Classes)
+}
