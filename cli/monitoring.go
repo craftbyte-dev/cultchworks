@@ -29,7 +29,7 @@ func monitoringCommand(c *call) error {
 	areasText := fs.String("areas", "", "the areas to check, comma separated; every area in the files if not given")
 	fromText := fs.String("from", "", "the first day to check; the first sample's, at most three years back, if not given")
 	toText := fs.String("to", "", "the day to check up to; the day after the last sample if not given")
-	f := formFlags(fs)
+	f := formatFlag(fs)
 	if err := c.parseNone(fs); err != nil {
 		return err
 	}

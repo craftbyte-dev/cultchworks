@@ -54,7 +54,7 @@ func costCommand(c *call) error {
 	pricesPath := fs.String("prices", "", "the farm's prices")
 	onText := fs.String("on", "", "the day to price to; the record's last day if not given")
 	priceText := fs.String("price", "", "what a dozen sells for: a lot costing more is a finding")
-	f := formFlags(fs)
+	f := formatFlag(fs)
 	words, err := c.parse(fs)
 	if err != nil {
 		return err

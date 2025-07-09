@@ -17,8 +17,8 @@ import (
 func init() {
 	register("salinity", command{
 		about: "work practical salinity out of a probe's conductivity (PSS-78), or the reverse, or over a whole probe log",
-		usage: "cultchworks salinity --conductivity C --temp T [--depth D]\n" +
-			"       cultchworks salinity --salinity S --temp T [--depth D]\n" +
+		usage: "cultchworks salinity --conductivity C --temp T [--depth D] [--units U]\n" +
+			"       cultchworks salinity --salinity S --temp T [--depth D] [--units U]\n" +
 			"       cultchworks salinity PROBE-LOG.csv [--depth D] [--format F]",
 		example: "cultchworks salinity --conductivity 34.02mS/cm --temp 10.2C --depth 0.5m",
 		run:     salinityCommand,

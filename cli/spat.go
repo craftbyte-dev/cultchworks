@@ -27,7 +27,7 @@ func spatCommand(c *call) error {
 	days := fs.Int("days", 56, "the days in the nursery after setting")
 	perBag := fs.Float64("per-bag", 250, "the shells in a bag of cultch")
 	perShell := fs.Float64("per-shell", 10, "the spat a shell should carry, for the bags a target needs")
-	f := formFlags(fs)
+	f := formatFlag(fs)
 	if err := c.parseNone(fs); err != nil {
 		return err
 	}

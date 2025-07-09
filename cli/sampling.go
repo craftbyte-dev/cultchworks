@@ -15,7 +15,7 @@ func init() {
 	register("sampling", command{
 		about: "plan the E. coli, biotoxin and algae samples each area needs, on working days the tide allows",
 		usage: "cultchworks sampling (--areas A,B | --record RECORD.json) --from DATE --to DATE\n" +
-			"       [--site SITE.json --below HEIGHT [--least HOURS] [--day HH:MM-HH:MM]] [--weekends] [--format F]",
+			"       [--site SITE.json --below HEIGHT [--least HOURS] [--day HH:MM-HH:MM]] [--weekends] [--format F] [--units U]",
 		example: "cultchworks sampling --record examples/saltings.json --from 2025-04-01 --to 2025-05-01 " +
 			"--site examples/bay3-tide.json --below 1.6m",
 		run: samplingCommand,

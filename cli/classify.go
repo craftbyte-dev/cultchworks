@@ -24,7 +24,7 @@ func classifyCommand(c *call) error {
 	years := fs.Int("years", 3, "the years of results a class rests on")
 	least := fs.Int("least", 24, "an area with fewer results than this is classed only for now")
 	sinceText := fs.String("since", "", "class at every month's end from this day to --on, and show how each class held")
-	f := formFlags(fs)
+	f := formatFlag(fs)
 	words, err := c.parse(fs)
 	if err != nil {
 		return err

@@ -26,7 +26,7 @@ func bloomCommand(c *call) error {
 	withinText := fs.String("test-within", "7d", "how soon after a trigger the flesh must be tested")
 	warnText := fs.String("warn", "28d", "how long after a trigger a closure still counts as following it")
 	apartText := fs.String("apart", "7d", "how far apart the two clear results that open an area must be")
-	f := formFlags(fs)
+	f := formatFlag(fs)
 	words, err := c.parse(fs)
 	if err != nil {
 		return err

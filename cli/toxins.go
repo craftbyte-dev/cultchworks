@@ -45,7 +45,7 @@ func toxinsCommand(c *call) error {
 	apartText := fs.String("apart", "7d", "how far apart the two clear results that open an area must be")
 	staleText := fs.String("stale", "14d", "an area with no result for this long is flagged")
 	history := fs.Bool("history", false, "list every closure instead of where each area stands")
-	f := formFlags(fs)
+	f := formatFlag(fs)
 	words, err := c.parse(fs)
 	if err != nil {
 		return err

@@ -184,7 +184,8 @@ and the year's sampling against the plan when given the results.
 ## Output and exit codes
 
 Every command writes a table with notes under it. `--format` writes it as text, csv,
-markdown or json, and `--units us` writes feet, pounds, gallons and Fahrenheit.
+markdown or json, and `--units us` writes feet, pounds, gallons and Fahrenheit. A command
+with nothing to convert, such as `classify` or `cost`, does not take `--units`.
 
 A command exits 0 when everything is in order and 3 when it has a finding, a note
 starting `Check:`. It exits 2 when the command line cannot be used, and 1 when a file

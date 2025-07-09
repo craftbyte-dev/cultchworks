@@ -35,6 +35,13 @@ func formFlags(fs *flag.FlagSet) *form {
 	}
 }
 
+// formatFlag adds --format alone, for a command with nothing a unit system changes: its
+// units are metric and --units is refused, not passed over.
+func formatFlag(fs *flag.FlagSet) *form {
+	metric := "metric"
+	return &form{format: fs.String("format", text, "write text, csv, markdown or json"), system: &metric}
+}
+
 // ready checks the format and reads the units.
 func (f *form) ready() error {
 	switch *f.format {

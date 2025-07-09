@@ -41,7 +41,7 @@ func lintCommand(c *call) error {
 	fs := c.options()
 	strict := fs.Bool("strict", false, "add advice: stale lots, harvests from class C, market oysters left ungraded, full areas")
 	onText := fs.String("on", "", "the day the strict advice is for; the record's last day if not given")
-	f := formFlags(fs)
+	f := formatFlag(fs)
 	words, err := c.parse(fs)
 	if err != nil {
 		return err

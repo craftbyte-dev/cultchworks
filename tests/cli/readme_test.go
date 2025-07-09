@@ -145,8 +145,8 @@ func TestReadmeCompletesTheShells(t *testing.T) {
 
 func TestTheReleaseIsTheOneTagged(t *testing.T) {
 	// The second release: charts, sampling and monitoring, spawning and costs.
-	if version.Number != "0.2.0" {
+	if version.Number != "0.3.0" {
 		t.Errorf("version %s", version.Number)
 	}
-	has(t, run("version"), "cultchworks 0.2.0")
+	has(t, run("version"), "cultchworks 0.3.0")
 }

@@ -35,7 +35,7 @@ func closureCommand(c *call) error {
 	withinText := fs.String("within", "24h", "the run of hours the rain is summed over")
 	closeText := fs.String("close", "48h", "how long the area stays closed after the rain")
 	harvestText := fs.String("harvest", "", "days a harvest was planned, to check against the closures")
-	f := formFlags(fs)
+	f := formatFlag(fs)
 	words, err := c.parse(fs)
 	if err != nil {
 		return err
