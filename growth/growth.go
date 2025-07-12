@@ -56,7 +56,9 @@ func Day(s species.Species, mm, c float64) float64 {
 	if mm >= s.LInf || !(k > 0) {
 		return mm
 	}
-	return s.LInf - (s.LInf-mm)*math.Exp(-k)
+	// Water a hair inside the edges of its range gives a day's growth too small for a
+	// float: the curve then rounds back through LInf to a hair under where it began.
+	return max(mm, s.LInf-(s.LInf-mm)*math.Exp(-k))
 }
 
 // Point is a shell's size on a day of its growing.
