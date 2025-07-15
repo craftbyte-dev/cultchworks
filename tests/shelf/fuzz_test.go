@@ -18,6 +18,8 @@ func FuzzReadLog(f *testing.F) {
 	}
 	f.Add("time,temp\n2025-03-10 06:00,14\n2025-03-10 07:00,1\n2025-03-10 08:00,11\n")
 	f.Add("temp,time\n4,2025-03-10 06:00\n4,2025-03-10 05:00\n")
+	f.Add("time,temp\n0000-01-10 0:00,10.1,0\n1000-01-10 0:00,10.1")
+	f.Add("time,temp\n2024-01-01 00:00,30\n2025-01-01 00:00,30\n")
 	f.Fuzz(func(t *testing.T, text string) {
 		rs, err := shelf.ReadLog(strings.NewReader(text))
 		if err != nil || len(rs) == 0 {

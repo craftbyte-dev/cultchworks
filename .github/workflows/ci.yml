@@ -107,6 +107,8 @@ jobs:
         run: go test ./tests/tide -run '^$' -fuzz '^FuzzRead$' -fuzztime 20s
       - name: farm records
         run: go test ./tests/farm -run '^$' -fuzz '^FuzzRead$' -fuzztime 45s
+      - name: prices
+        run: go test ./tests/costing -run '^$' -fuzz '^FuzzRead$' -fuzztime 30s
       - name: the command line
         run: go test ./tests/cli -run '^$' -fuzz '^FuzzRun$' -fuzztime 60s
 

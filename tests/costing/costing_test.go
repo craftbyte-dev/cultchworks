@@ -128,11 +128,16 @@ func TestNoSeedPrice(t *testing.T) {
 func TestReadRefuses(t *testing.T) {
 	for text, why := range map[string]string{
 		`{"currency": "£", "bag_years": 5, "colour": "red"}`: "unknown field",
-		`{"bag_years": 5}`:                                                        "no currency",
-		`{"currency": "£", "bag_years": 0}`:                                       "above 0 years",
-		`{"currency": "£", "bag_years": 5, "bag": -1}`:                            "bag is -1",
-		`{"currency": "£", "bag_years": 5, "seed_per_thousand": {"scallop": 3}}`:  "scallop",
-		`{"currency": "£", "bag_years": 5, "seed_per_thousand": {"pacific": -3}}`: "pacific is -3",
+		`{"bag_years": 5}`:                                                           "no currency",
+		`{"currency": "£", "bag_years": 0}`:                                          "bag_years is 0: a bag lasts 0.1 to 100 years",
+		`{"currency": "£", "bag_years": 1e-310}`:                                     "bag_years is 1e-310",
+		`{"currency": "£", "bag_years": 101}`:                                        "bag_years is 101",
+		`{"currency": "£", "bag_years": 5, "hours_per_bag_year": 9000}`:              "a year has 8766 hours",
+		`{"currency": "£", "bag_years": 5, "labour_per_hour": 2e9}`:                  "labour_per_hour is 2e+09: give 0 to 1e+09",
+		`{"currency": "£", "bag_years": 5, "seed_per_thousand": {"pacific": 1e308}}`: "pacific is 1e+308",
+		`{"currency": "£", "bag_years": 5, "bag": -1}`:                               "bag is -1",
+		`{"currency": "£", "bag_years": 5, "seed_per_thousand": {"scallop": 3}}`:     "scallop",
+		`{"currency": "£", "bag_years": 5, "seed_per_thousand": {"pacific": -3}}`:    "pacific is -3",
 		`[1, 2]`: "the prices",
 	} {
 		_, err := costing.Read(strings.NewReader(text))
@@ -152,5 +157,23 @@ func TestAdd(t *testing.T) {
 	}
 	if a.Add(costing.Cost{}) != a {
 		t.Error("adding nothing changed the cost")
+	}
+}
+
+// The bounds are prices a farm could pay: each end is taken.
+func TestReadTakesTheBounds(t *testing.T) {
+	for _, text := range []string{
+		`{"currency": "£", "bag_years": 0.1, "bag": 1e9, "lease_per_bag_year": 1e9, "labour_per_hour": 1e9,
+		  "hours_per_bag_year": 8766, "grading_per_thousand": 1e9, "depuration_per_kg": 1e9, "seed_per_thousand": {"pacific": 1e9}}`,
+		`{"currency": "£", "bag_years": 100, "bag": 0, "seed_per_thousand": {"pacific": 0}}`,
+	} {
+		p, err := costing.Read(strings.NewReader(text))
+		if err != nil {
+			t.Errorf("%s: %v", text, err)
+			continue
+		}
+		if v := p.PerBagYear(); math.IsInf(v, 0) || !(v >= 0) {
+			t.Errorf("a bag-year costs %v", v)
+		}
 	}
 }

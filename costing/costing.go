@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math"
 	"sort"
 	"time"
 
@@ -38,7 +37,18 @@ type Prices struct {
 	Depuration float64 `json:"depuration_per_kg"`
 }
 
-// Read reads prices, refusing a key it does not know and a price under nothing.
+// MaxPrice is the most any one price may be.
+const MaxPrice = 1e9
+
+// A bag lasts from BagYearsLeast to BagYearsMost, and takes at most HoursInAYear a year.
+const (
+	BagYearsLeast = 0.1
+	BagYearsMost  = 100
+	HoursInAYear  = 8766
+)
+
+// Read reads prices, refusing a key it does not know, a price under nothing or over
+// MaxPrice, and a bag that lasts or takes longer than a bag can.
 func Read(r io.Reader) (Prices, error) {
 	dec := json.NewDecoder(io.LimitReader(r, 1<<20))
 	dec.DisallowUnknownFields()
@@ -49,13 +59,16 @@ func Read(r io.Reader) (Prices, error) {
 	if p.Currency == "" {
 		return Prices{}, errors.New("the prices give no currency")
 	}
-	if !(p.BagYears > 0) {
-		return Prices{}, errors.New("a bag must last above 0 years")
+	if !(p.BagYears >= BagYearsLeast && p.BagYears <= BagYearsMost) {
+		return Prices{}, fmt.Errorf("bag_years is %v: a bag lasts %v to %v years", p.BagYears, BagYearsLeast, BagYearsMost)
+	}
+	if !(p.BagHours <= HoursInAYear) {
+		return Prices{}, fmt.Errorf("hours_per_bag_year is %v: a year has %d hours", p.BagHours, HoursInAYear)
 	}
 	for name, v := range map[string]float64{"bag": p.Bag, "lease_per_bag_year": p.Lease, "labour_per_hour": p.Labour,
 		"hours_per_bag_year": p.BagHours, "grading_per_thousand": p.Grading, "depuration_per_kg": p.Depuration} {
-		if !(v >= 0) || math.IsInf(v, 0) {
-			return Prices{}, fmt.Errorf("%s is %v", name, v)
+		if !(v >= 0 && v <= MaxPrice) {
+			return Prices{}, fmt.Errorf("%s is %v: give 0 to %v", name, v, MaxPrice)
 		}
 	}
 	keys := make([]string, 0, len(p.Seed))
@@ -67,8 +80,8 @@ func Read(r io.Reader) (Prices, error) {
 		if _, err := species.Find(k); err != nil {
 			return Prices{}, fmt.Errorf("seed_per_thousand: %w", err)
 		}
-		if v := p.Seed[k]; !(v >= 0) || math.IsInf(v, 0) {
-			return Prices{}, fmt.Errorf("seed_per_thousand %s is %v", k, v)
+		if v := p.Seed[k]; !(v >= 0 && v <= MaxPrice) {
+			return Prices{}, fmt.Errorf("seed_per_thousand %s is %v: give 0 to %v", k, v, MaxPrice)
 		}
 	}
 	return p, nil

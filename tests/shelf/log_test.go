@@ -25,7 +25,9 @@ func TestReadLogRefuses(t *testing.T) {
 		h + "2025-03-10 06:00,warm\n": "not a temperature",
 		h + "2025-03-10 06:00,90\n":   "not a temperature",
 		h + "2025-03-10 06:00\n":      "short",
-		h + "2025-03-10 06:00,4\n\n2025-03-10 05:00,4\n": "line 4: 2025-03-10 05:00 does not come after",
+		h + "2025-03-10 06:00,4\n\n2025-03-10 05:00,4\n":                   "line 4: 2025-03-10 05:00 does not come after",
+		h + "2024-01-01 00:00,4\n2025-01-01 00:00,4\n2025-01-01 00:01,4\n": "line 4: 2025-01-01 00:01 is more than a year after the first reading, 2024-01-01 00:00",
+		h + "0000-01-10 00:00,4\n1000-01-10 00:00,4\n":                     "line 3",
 	} {
 		_, err := shelf.ReadLog(strings.NewReader(text))
 		if err == nil || !strings.Contains(err.Error(), why) {
@@ -52,5 +54,17 @@ func TestOutsideAndChilled(t *testing.T) {
 	}
 	if _, ok := shelf.Chilled(rs[:1], 10); ok {
 		t.Error("chilled at 14 C")
+	}
+}
+
+// A log may run a whole year, a leap year included, and no further.
+func TestReadLogTakesAYear(t *testing.T) {
+	rs, err := shelf.ReadLog(strings.NewReader("time,temp\n2024-01-01 00:00,4\n2024-07-01 00:00,5\n2025-01-01 00:00,4\n"))
+	if err != nil || len(rs) != 3 || rs[2].At.Sub(rs[0].At) != shelf.MaxSpan {
+		t.Fatalf("%v %v", rs, err)
+	}
+	under, over := shelf.Outside(rs, rs[2].At.Add(time.Hour), 4.5, 4.8)
+	if under != 366*24+1-184*24 || over != 184*24 {
+		t.Errorf("%v under, %v over", under, over)
 	}
 }

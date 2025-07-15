@@ -16,6 +16,10 @@ const TimeLayout = "2006-01-02 15:04"
 // MaxReadings is the most readings a log may hold.
 const MaxReadings = 200000
 
+// MaxSpan is the longest a log may run from its first reading to its last: a year, far
+// past any consignment, and far inside the span a time.Duration can hold.
+const MaxSpan = 366 * 24 * time.Hour
+
 // ReadLog reads a logger's CSV of time and temp, each reading after the last.
 func ReadLog(r io.Reader) ([]Reading, error) {
 	cr := csv.NewReader(r)
@@ -64,6 +68,10 @@ func ReadLog(r io.Reader) ([]Reading, error) {
 		if n := len(out); n > 0 && !t.After(out[n-1].At) {
 			return nil, fmt.Errorf("line %d: %s does not come after %s", line, t.Format(TimeLayout),
 				out[n-1].At.Format(TimeLayout))
+		}
+		if n := len(out); n > 0 && t.Sub(out[0].At) > MaxSpan {
+			return nil, fmt.Errorf("line %d: %s is more than a year after the first reading, %s", line,
+				t.Format(TimeLayout), out[0].At.Format(TimeLayout))
 		}
 		if len(out) == MaxReadings {
 			return nil, fmt.Errorf("the log has more than %d readings", MaxReadings)
